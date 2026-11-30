@@ -1,23 +1,36 @@
 # LibreHU Dashcam
 
-Dashcam for LibreHU head units (Jancar UJC201 / Autochips AC8257, Android 9): loop recording, protected clips, GPS
-track. Français : [README.md](README.md).
+Dashcam for LibreHU head units (Jancar UJC201 / Autochips AC8257, Android 9): several cameras at once, loop
+recording, protected clips, text overlay, sound, racing dashboard. Français : [README.md](README.md).
 
-- **USB (UVC) cameras** read through V4L2 (same code as LibreHU-service's rear view); MJPEG frames copied as they are
-  into **AVI** files: no decoding, no re-encoding. YUYV-only cameras are converted to JPEG at 10 fps.
-- **Android (Camera2) cameras**: built-in or vendor AHD / CVBS cameras, **H.264 MP4** with the hardware encoder.
-- **Loop**: 1, 3 or 5 min clips; the oldest are deleted to keep 1, 2 or 5 GB free; protected clips never.
-- **Protect**: big button, notification, or the `org.librehu.dashcam.action.PROTECT` intent (map it to a steering
-  wheel key with LibreHU BtnRemap): the current and previous clips move to `Protected/`.
-- **GPS**: `.srt` (date, speed, position each second, shown as subtitles) and `.gpx` next to each clip.
-- **Built-in player** for MJPEG AVI (Android has none) and MP4. Auto start at boot. Car-sized UI (76 dp targets).
-- **20 languages**: the 18 of Open Headunit, plus French and English.
-
-Release APK with R8 (code and resources shrunk, no obfuscation), only the app's 20 languages, no dependency block.
+- **Several cameras at once**, set up by the user (USB UVC cameras and cameras seen by Android: built-in, vendor AHD /
+  CVBS); each with its name, size, frame rate, mode and sound; a camera that goes away is picked up again.
+- **USB cameras, two modes**: **MJPEG copy** (frames kept as they are in **AVI** with PCM sound: almost no CPU, big
+  files, text as `.srt` subtitles only) or **H.264 + text** (GPU: flip, mirror, **text overlay**, live preview; then
+  the hardware encoder into **MPEG-TS** with AAC sound, files 3-5× smaller). Android cameras always use H.264.
+- **MPEG-TS** instead of MP4: a file cut by a power loss (accident) plays up to its last picture; synced every 2 s.
+- **Overlay**: date and time, **speed** (GPS, or the car: OBD-II or CAN through LibreHU-service), **GPS position**
+  (coordinates, or the address with internet), camera name, **own text**, engine values, G-force meter; each with its
+  **place**, **colour** and size.
+- **Sound**: the USB camera's microphone when there is one, else the head unit's.
+- **Loop** of 1-10 min segments shared by all cameras (`<date>_<camera>.ts|avi`), oldest deleted to keep the chosen
+  free space, **estimate** of the hours of loop. **Protect** (button, notification, intent
+  `org.librehu.dashcam.action.PROTECT`): current and previous segment of every camera move to `Protected/`.
+- **Start with the ignition** (LibreHU-service) or at start-up; after the ignition goes off: stop now, after 1 / 5 /
+  15 min, or never. **Never stopped**: foreground service, watchdog alarm, root battery whitelist; QuickBoot whitelist
+  check on the stock ROM (« QuickBoot whitelist » zip v2). Toasts for what the user needs to know.
+- **Racing**: speed, up to 6 engine values from OBD-II and / or CAN, **G-force meter** (head unit or external
+  accelerometer, or computed from speed and GPS heading) with trail, peaks and calibration.
+- Built-in player (Media3 for TS / MP4, own MJPEG AVI player with sound). Car UI following LibreHU Launcher's theme
+  (modern ≈ Android Auto), 76 dp targets, key focus, **20 languages**.
 
 Videos: `Android/data/org.librehu.dashcam/files/DashCam/` on the chosen volume (internal, SD card or USB drive).
 
-Status: v1, **not yet tested on a head unit**. No date burnt into the picture (.srt instead), no audio, no preview for
-Camera2 cameras. Signed with the **new LibreHU apps key (2026)**: see [docs/SIGNING.md](docs/SIGNING.md).
+Known limits (to check on a unit): USB 2.0 bandwidth and the SoC's number of H.264 encoders cap the cameras at once;
+H.264 mode of a USB camera decodes each MJPEG frame on the CPU (prefer 720p / 15-20 fps with several cameras);
+ignition and car speed need an up-to-date LibreHU-service.
+
+Release APK with R8 (code and resources shrunk, no obfuscation), only the app's 20 languages, no dependency block.
+Signed with the **new LibreHU apps key (2026)**: see [docs/SIGNING.md](docs/SIGNING.md).
 
 GNU AGPL v3 + additional terms. Based on LibreHU – https://github.com/LibreHU

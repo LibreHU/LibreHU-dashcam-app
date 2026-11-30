@@ -5,24 +5,53 @@ route, séquences protégées, trace GPS. English: [README.en.md](README.en.md).
 
 ## Ce qu'elle fait
 
-- **Caméras USB (UVC)** : lues directement en V4L2 (même code que la vue arrière de LibreHU-service) ; les images
-  MJPEG sont copiées telles quelles dans des fichiers **AVI** : aucun décodage, aucun réencodage, le processeur de
-  l'autoradio reste libre. Une caméra qui ne donne que du YUYV est convertie en JPEG à 10 images/s.
-- **Caméras Android (Camera2)** : caméras intégrées ou AHD / CVBS exposées par le vendor, en **H.264 MP4** avec
-  l'encodeur matériel (environ une seconde sans image entre deux séquences).
-- **Boucle** : séquences de 1, 3 ou 5 min ; les plus anciennes sont supprimées pour garder l'espace libre choisi
-  (1, 2 ou 5 Go). Jamais les séquences protégées.
-- **Protéger** : gros bouton, notification, ou l'intent `org.librehu.dashcam.action.PROTECT` (à mettre sur une touche
-  au volant avec LibreHU BtnRemap) : la séquence en cours et la précédente partent dans `Protected/`.
-- **GPS** : à côté de chaque séquence, `.srt` (date, vitesse, position, une ligne par seconde, lu comme sous-titres
-  par la plupart des lecteurs) et `.gpx` (trajet).
-- **Lecteur intégré** : AVI MJPEG (Android n'en lit pas) et MP4.
-- **Démarrage automatique** au démarrage de l'autoradio, arrêt propre écran éteint / extinction (sauf réglage).
-- Écrans pensés pour la voiture : cibles de 76 dp et plus, texte de 24 sp, thème sombre.
-- **20 langues** : les 18 d'Open Headunit, plus français et anglais (`app/src/main/res/values-*`).
+- **Plusieurs caméras en même temps**, autant que l'autoradio en supporte : l'utilisateur les ajoute dans
+  Réglages › Caméras (caméras USB UVC et caméras vues par Android : intégrées, AHD / CVBS du vendor). Chaque caméra a
+  son nom, sa taille (480p / 720p / 1080p), ses images/s, son mode, son son. Une caméra débranchée ou prise par la vue
+  de recul est reprise toute seule.
+- **Deux modes par caméra USB** :
+  - **Copie MJPEG** : les images de la caméra sont copiées telles quelles dans des **AVI** (son en PCM) : presque aucun
+    CPU, gros fichiers, texte seulement en sous-titres `.srt` ;
+  - **H.264 + texte** : image passée par le GPU (retournement, miroir, **texte incrusté**, aperçu en direct) puis
+    l'encodeur matériel, fichiers **MPEG-TS** (son AAC) 3 à 5 fois plus petits. Les caméras Android sont toujours en
+    H.264.
+- **MPEG-TS** plutôt que MP4 : un fichier coupé par une perte d'alimentation (accident) se lit jusqu'à sa dernière
+  image ; il est écrit et synchronisé sur le disque toutes les 2 s.
+- **Texte dans l'image** : date et heure, **vitesse** (GPS, ou voiture : OBD-II ou CAN par LibreHU-service), **position
+  GPS** (coordonnées, ou adresse avec internet), nom de la caméra, **texte libre**, valeurs moteur, accéléromètre G ;
+  pour chacun : affiché ou non, **emplacement** (6 coins / bords), **couleur**, taille.
+- **Son** : micro de la caméra USB s'il y en a un (ou celui choisi), sinon micro de l'autoradio.
+- **Boucle** : séquences de 1, 3, 5 ou 10 min, communes à toutes les caméras (`<date>_<caméra>.ts|avi`) ; les plus
+  anciennes sont supprimées pour garder l'espace libre choisi ; **estimation** des heures de boucle selon la place
+  libre et le débit des caméras (mesuré après la première séquence).
+- **Protéger** : gros bouton, notification, ou l'intent `org.librehu.dashcam.action.PROTECT` (touche au volant avec
+  LibreHU BtnRemap) : la séquence en cours et la précédente **de toutes les caméras** partent dans `Protected/`.
+- **Démarrage** : au **contact** (LibreHU-service), au démarrage de l'autoradio ; à la coupure du contact : arrêt tout
+  de suite, après 1, 5 ou 15 min, ou jamais. Continue écran éteint.
+- **Jamais arrêtée** : service au premier plan, alarme de garde toutes les 3 min, avec root liste blanche d'économie
+  de batterie et droits en arrière-plan ; sur la ROM stock, l'appli signale s'il manque la liste blanche QuickBoot
+  (zip « QuickBoot whitelist » des Tweaks de LibreHU Apps, version 2).
+- **Messages courts** (toasts) : enregistrement démarré / arrêté, caméra perdue / revenue, stockage plein (désactivables).
+- **Racing** : grande vitesse (GPS / OBD-II / CAN), jusqu'à 6 valeurs moteur au choix par OBD-II et / ou CAN
+  (régime, températures, papillon, charge, pression d'admission, turbo, avance, débit d'air, batterie, consommation,
+  carburant, rapport, volant…), **accéléromètre G** (capteur de l'autoradio, capteur externe vu par Android, ou calculé
+  avec la vitesse et le cap GPS), trace et pics, calibration.
+- **Lecteur intégré** : TS / MP4 avec Media3 (avance rapide), AVI MJPEG avec son.
+- Écrans pensés pour la voiture et **au thème de LibreHU Launcher** (style moderne ≈ Android Auto, ou usine /
+  LHU-Link) : rail à gauche, cibles de 76 dp et plus, texte de 24 sp, focus visible aux touches ; **20 langues**.
 
 Les vidéos sont dans `Android/data/org.librehu.dashcam/files/DashCam/` du stockage choisi (interne, carte SD ou
 clé USB) : pas de permission de stockage nécessaire.
+
+## Limites connues (à vérifier sur l'autoradio)
+
+- Nombre de caméras simultanées : limité par la bande passante USB 2.0 (plusieurs caméras MJPEG 1080p sur un même
+  hub peuvent refuser de démarrer : message « USB saturé », baisser la taille ou les images/s) et par le nombre
+  d'encodeurs H.264 du SoC (message « plus d'encodeur H.264 libre » : passer la caméra en copie MJPEG).
+- Mode H.264 d'une caméra USB : chaque image MJPEG est décodée par le processeur (environ 15 à 30 ms en 1080p sur
+  Cortex-A53) : préférer 720p ou 15–20 images/s pour plusieurs caméras.
+- Le contact et la vitesse voiture demandent **LibreHU-service** à jour (envoi aux applis signées avec la clé 2026).
+- Android 14 et plus (LOS 21) limite le démarrage caméra / micro depuis l'arrière-plan : non testé.
 
 ## Tester
 
@@ -33,16 +62,12 @@ adb shell am broadcast -a org.librehu.dashcam.action.PROTECT
 Caméra USB : root nécessaire si `/dev/videoN` n'est pas accessible à l'appli (l'appli fait `chmod` et ajoute une
 règle SELinux, comme LibreHU-service).
 
-## État
-
-v1, **pas encore testée sur un autoradio**. Pas d'incrustation de la date dans l'image (sous-titres .srt à la place),
-pas d'audio, pas d'aperçu pour les caméras Camera2.
-
 ## Construction
 
 APK release avec R8 (code et ressources réduits, sans obfuscation), seulement les 20 langues de l'appli et pas de
 bloc de dépendances (comme les autres applis LibreHU). La CI annule le build en cours d'une branche à chaque nouveau
-push, garde le cache Gradle (écrit seulement par `main`) et lance tests + APK en un seul appel Gradle.
+push, garde le cache Gradle (écrit seulement par `main`) et lance tests + APK en un seul appel Gradle. Tests JVM : écriture
+MPEG-TS (paquets, CRC, compteurs, PTS), AVI avec son, maths de l'accéléromètre, estimation de stockage.
 
 ## Signature
 
