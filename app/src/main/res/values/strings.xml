@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LibreHU Dashcam</string>
+    <string name="tab_live">Live</string>
+    <string name="tab_videos">Videos</string>
+    <string name="tab_settings">Settings</string>
+    <string name="record">Record</string>
+    <string name="stop">Stop</string>
+    <string name="protect">Protect</string>
+    <string name="delete">Delete</string>
+    <string name="protected_done">Clip protected</string>
+    <string name="not_recording">Not recording</string>
+    <string name="no_preview">Recording (no preview for this camera)</string>
+    <string name="notif_recording">Dashcam recording</string>
+    <string name="error_no_camera">Choose a camera in Settings</string>
+    <string name="error_camera_missing">Camera %1$s not found</string>
+    <string name="videos_summary">%1$d clips, %2$d protected · %3$.1f GB free</string>
+    <string name="no_videos">No video yet</string>
+    <string name="set_camera">Camera</string>
+    <string name="no_camera_found">No camera found. Plug a USB camera, then Refresh.</string>
+    <string name="refresh">Refresh</string>
+    <string name="set_segment">Clip length</string>
+    <string name="set_size">Picture size</string>
+    <string name="set_free">Space kept free</string>
+    <string name="set_volume">Storage</string>
+    <string name="set_autostart">Record when the head unit starts</string>
+    <string name="set_screen_off">Keep recording with the screen off</string>
+    <string name="set_gps">GPS track (.srt and .gpx)</string>
+    <string name="about">About</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Loop recording, USB cameras in MJPEG AVI without re-encoding, Android cameras in H.264 MP4.</string>
+</resources>

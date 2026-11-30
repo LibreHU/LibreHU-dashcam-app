@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Direct</string>
+    <string name="tab_videos">Vidéos</string>
+    <string name="tab_settings">Réglages</string>
+    <string name="record">Enregistrer</string>
+    <string name="stop">Arrêter</string>
+    <string name="protect">Protéger</string>
+    <string name="delete">Supprimer</string>
+    <string name="protected_done">Séquence protégée</string>
+    <string name="not_recording">Pas d\'enregistrement</string>
+    <string name="no_preview">Enregistrement (pas d\'aperçu pour cette caméra)</string>
+    <string name="notif_recording">Dashcam : enregistrement</string>
+    <string name="error_no_camera">Choisis une caméra dans Réglages</string>
+    <string name="error_camera_missing">Caméra %1$s introuvable</string>
+    <string name="videos_summary">%1$d séquences, %2$d protégées · %3$.1f Go libres</string>
+    <string name="no_videos">Aucune vidéo pour l\'instant</string>
+    <string name="set_camera">Caméra</string>
+    <string name="no_camera_found">Aucune caméra. Branche une caméra USB, puis Actualiser.</string>
+    <string name="refresh">Actualiser</string>
+    <string name="set_segment">Durée d\'une séquence</string>
+    <string name="set_size">Taille de l\'image</string>
+    <string name="set_free">Espace toujours libre</string>
+    <string name="set_volume">Stockage</string>
+    <string name="set_autostart">Enregistrer au démarrage de l\'autoradio</string>
+    <string name="set_screen_off">Continuer écran éteint</string>
+    <string name="set_gps">Trace GPS (.srt et .gpx)</string>
+    <string name="about">Infos</string>
+    <string name="about_text">Basé sur LibreHU – https://github.com/LibreHU · GNU AGPL v3. Enregistrement en boucle, caméras USB en MJPEG AVI sans réencodage, caméras Android en H.264 MP4.</string>
+</resources>

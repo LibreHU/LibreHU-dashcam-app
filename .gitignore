@@ -1,0 +1,13 @@
+*.iml
+.gradle
+.kotlin/
+/local.properties
+/.idea
+/build
+/app/build
+.externalNativeBuild
+.cxx
+# Signing keys never go in this repository (the CI gets the key from its secrets).
+*.jks
+*.keystore
+*.p12
