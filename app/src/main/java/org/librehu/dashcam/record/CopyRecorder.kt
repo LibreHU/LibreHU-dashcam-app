@@ -45,7 +45,7 @@ class CopyRecorder(
 
     override fun attachPreview(surface: Surface?) {
         preview = surface
-        if (surface != null && previewThread == null) {
+        if (surface != null && previewThread?.isAlive != true) {
             previewThread = Thread(::previewLoop, "preview-${config.id}").also { it.start() }
         }
     }
@@ -173,6 +173,5 @@ class CopyRecorder(
             }
             b.recycle()
         }
-        previewThread = null
     }
 }

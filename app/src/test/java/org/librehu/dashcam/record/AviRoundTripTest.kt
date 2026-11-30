@@ -58,4 +58,29 @@ class AviRoundTripTest {
         }
         f.delete()
     }
+
+    @Test
+    fun soundStreamIsWrittenAndRead() {
+        val f = File.createTempFile("avi", ".avi")
+        val w = AviWriter(f, 640, 360, audioRate = 48_000)
+        val pcm = ByteArray(1920) { (it * 3).toByte() } // 20 ms, 16-bit mono
+        w.writeAudio(pcm, pcm.size) // before the first picture: ignored
+        w.write(fakeJpeg(1, 900), 900, 0)
+        repeat(3) { w.writeAudio(pcm, pcm.size) }
+        w.write(fakeJpeg(2, 901), 901, 40)
+        w.close()
+        MjpegAviReader(f).use { r ->
+            assertEquals(2, r.frameCount)
+            assertEquals(640, r.width)
+            assertEquals(48_000, r.audioRate)
+            assertEquals(3, r.audioChunks)
+            assertArrayEquals(pcm, r.audioChunk(1))
+        }
+        val raw = f.readBytes()
+        val riff = (raw[4].toInt() and 0xff) or ((raw[5].toInt() and 0xff) shl 8) or ((raw[6].toInt() and 0xff) shl 16) or ((raw[7].toInt() and 0xff) shl 24)
+        assertEquals(raw.size - 8, riff)
+        // Two streams declared in avih (dwStreams at 32 + 24).
+        assertEquals(2, raw[56].toInt())
+        f.delete()
+    }
 }
