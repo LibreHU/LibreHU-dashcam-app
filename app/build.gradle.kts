@@ -110,5 +110,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)
+    implementation(libs.media3.exoplayer)
     testImplementation(libs.junit)
 }

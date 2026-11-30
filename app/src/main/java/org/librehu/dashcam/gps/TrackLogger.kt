@@ -9,36 +9,44 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * GPS track of one segment, written next to the video: `.srt` subtitles (date, speed, position, one line per second,
- * shown by most players) and `.gpx` (route for maps). Nothing is drawn into the video itself (MJPEG frames are kept
- * as the camera made them).
+ * Track of one video, written next to it while recording: `.srt` subtitles (one line per second: date, speed,
+ * position, engine values, text — what the overlay shows, read by most players, the only text of MJPEG copies) and
+ * `.gpx` (route for maps). Both files stay open: when the segment is protected (moved to `Protected/`), the writes
+ * follow the renamed files.
  */
-class TrackLogger(video: File) {
+class TrackLogger(
+    video: File,
+    gpx: Boolean,
+) {
     private val start = System.currentTimeMillis()
     private val srt = FileWriter(File(video.parentFile, video.nameWithoutExtension + ".srt"))
-    private val gpxFile = File(video.parentFile, video.nameWithoutExtension + ".gpx")
-    private val gpx = StringBuilder()
+    private val track = if (gpx) FileWriter(File(video.parentFile, video.nameWithoutExtension + ".gpx")) else null
     private var index = 1
-    private val day = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
+    private var points = 0
     private val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
 
-    /** One line per second: [location] = last fix (null = no fix yet). */
-    fun tick(location: Location?) {
-        val now = System.currentTimeMillis()
-        val from = now - start
-        val text =
-            buildString {
-                append(day.format(Date(now)))
-                if (location != null) {
-                    append("  ")
-                    append(if (location.hasSpeed()) "${(location.speed * 3.6f).toInt()} km/h" else "-- km/h")
-                    append(String.format(Locale.ROOT, "  %.5f, %.5f", location.latitude, location.longitude))
-                }
-            }
-        srt.write("${index++}\n${stamp(from)} --> ${stamp(from + 1000)}\n$text\n\n")
-        srt.flush()
-        if (location != null) {
-            gpx.append(
+    init {
+        track?.write(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<gpx version=\"1.1\" creator=\"LibreHU Dashcam\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n" +
+                "<trk><name>${video.nameWithoutExtension}</name><trkseg>\n",
+        )
+    }
+
+    /** One subtitle [line] per second; [location] = last fix (null = no fix yet). */
+    fun tick(
+        location: Location?,
+        line: String,
+    ) {
+        val from = System.currentTimeMillis() - start
+        runCatching {
+            srt.write("${index++}\n${stamp(from)} --> ${stamp(from + 1000)}\n$line\n\n")
+            srt.flush()
+        }
+        val t = track ?: return
+        if (location == null) return
+        runCatching {
+            t.write(
                 String.format(
                     Locale.ROOT,
                     "<trkpt lat=\"%.6f\" lon=\"%.6f\"><time>%s</time>%s</trkpt>\n",
@@ -48,19 +56,15 @@ class TrackLogger(video: File) {
                     if (location.hasSpeed()) String.format(Locale.ROOT, "<speed>%.2f</speed>", location.speed) else "",
                 ),
             )
+            if (++points % 10 == 0) t.flush()
         }
     }
 
     fun close() {
         runCatching { srt.close() }
-        if (gpx.isNotEmpty()) {
-            runCatching {
-                gpxFile.writeText(
-                    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-                        "<gpx version=\"1.1\" creator=\"LibreHU Dashcam\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n" +
-                        "<trk><name>${gpxFile.nameWithoutExtension}</name><trkseg>\n$gpx</trkseg></trk></gpx>\n",
-                )
-            }
+        runCatching {
+            track?.write("</trkseg></trk></gpx>\n")
+            track?.close()
         }
     }
 

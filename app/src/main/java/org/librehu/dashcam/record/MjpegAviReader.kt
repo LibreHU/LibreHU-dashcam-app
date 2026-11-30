@@ -13,6 +13,12 @@ class MjpegAviReader(file: File) : Closeable {
     private val raf = RandomAccessFile(file, "r")
     private val positions = ArrayList<Long>()
     private val lengths = ArrayList<Int>()
+    private val audioPositions = ArrayList<Long>()
+    private val audioLengths = ArrayList<Int>()
+
+    /** Sample rate of the 16-bit mono PCM sound (stream `01wb`), 0 without sound. */
+    var audioRate = 0
+        private set
 
     val fps: Double
     val width: Int
@@ -45,6 +51,7 @@ class MjpegAviReader(file: File) : Closeable {
                         w = readInt(pos + 20 + 32)
                         h = readInt(pos + 20 + 36)
                     }
+                    readAudioFormat(pos + 12, pos + 8 + size)
                     pos += 8 + size + (size and 1)
                 } else {
                     pos += 8 + size + (size and 1)
@@ -73,6 +80,10 @@ class MjpegAviReader(file: File) : Closeable {
                 if (pos + 8 + size > len) break // last frame cut by a power loss
                 positions.add(pos + 8)
                 lengths.add(size.toInt())
+            } else if (id.length == 4 && id.endsWith("wb")) {
+                if (pos + 8 + size > len) break
+                audioPositions.add(pos + 8)
+                audioLengths.add(size.toInt())
             } else if (id == "idx1" || size == 0L && id != "LIST") {
                 break
             }
@@ -83,6 +94,40 @@ class MjpegAviReader(file: File) : Closeable {
     val frameCount: Int
         get() = positions.size
 
+    /** Sound chunks (positions in the file, lengths in bytes). */
+    val audioChunks: Int
+        get() = audioPositions.size
+
+    fun audioChunk(index: Int): ByteArray {
+        val b = ByteArray(audioLengths[index])
+        synchronized(raf) {
+            raf.seek(audioPositions[index])
+            raf.readFully(b)
+        }
+        return b
+    }
+
+    fun audioChunkLength(index: Int) = audioLengths[index]
+
+    /** `strl` lists inside hdrl: the `auds` one gives the PCM sample rate (WAVEFORMATEX). */
+    private fun readAudioFormat(
+        start: Long,
+        end: Long,
+    ) {
+        var p = start
+        while (p + 12 <= end) {
+            val id = readFourcc(p)
+            val size = readInt(p + 4).toLong() and 0xffffffffL
+            if (id == "LIST" && readFourcc(p + 8) == "strl" && readFourcc(p + 12) == "strh" && readFourcc(p + 20) == "auds") {
+                val strhSize = readInt(p + 16).toLong()
+                val strf = p + 20 + strhSize
+                if (readFourcc(strf) == "strf") audioRate = readInt(strf + 8 + 4)
+            }
+            if (size == 0L) break
+            p += 8 + size + (size and 1)
+        }
+    }
+
     /** Reads frame [index] into [buffer] (grown when too small); returns the buffer and the JPEG length. */
     fun frame(
         index: Int,
@@ -90,8 +135,10 @@ class MjpegAviReader(file: File) : Closeable {
     ): Pair<ByteArray, Int> {
         val n = lengths[index]
         val out = if (buffer.size >= n) buffer else ByteArray(n)
-        raf.seek(positions[index])
-        raf.readFully(out, 0, n)
+        synchronized(raf) {
+            raf.seek(positions[index])
+            raf.readFully(out, 0, n)
+        }
         return out to n
     }
 
