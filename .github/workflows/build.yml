@@ -60,7 +60,7 @@ jobs:
           fi
 
       - name: Unit tests and APK (release, R8), one Gradle run
-        run: ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
 
       - name: Check the signing certificate
         if: steps.key.outputs.signed == 'true'
