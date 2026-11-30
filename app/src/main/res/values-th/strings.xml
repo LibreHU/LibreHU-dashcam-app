@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">สด</string>
+    <string name="tab_videos">วิดีโอ</string>
+    <string name="tab_settings">การตั้งค่า</string>
+    <string name="record">บันทึก</string>
+    <string name="stop">หยุด</string>
+    <string name="protect">ป้องกัน</string>
+    <string name="delete">ลบ</string>
+    <string name="protected_done">ป้องกันคลิปแล้ว</string>
+    <string name="not_recording">ไม่ได้บันทึก</string>
+    <string name="no_preview">กำลังบันทึก (กล้องนี้ไม่มีภาพตัวอย่าง)</string>
+    <string name="notif_recording">กล้องติดรถกำลังบันทึก</string>
+    <string name="error_no_camera">เลือกกล้องในการตั้งค่า</string>
+    <string name="error_camera_missing">ไม่พบกล้อง %1$s</string>
+    <string name="videos_summary">%1$d คลิป, ป้องกัน %2$d · ว่าง %3$.1f GB</string>
+    <string name="no_videos">ยังไม่มีวิดีโอ</string>
+    <string name="set_camera">กล้อง</string>
+    <string name="no_camera_found">ไม่พบกล้อง เสียบกล้อง USB แล้วแตะรีเฟรช</string>
+    <string name="refresh">รีเฟรช</string>
+    <string name="set_segment">ความยาวคลิป</string>
+    <string name="set_size">ขนาดภาพ</string>
+    <string name="set_free">พื้นที่ว่างที่เก็บไว้</string>
+    <string name="set_volume">ที่เก็บข้อมูล</string>
+    <string name="set_autostart">บันทึกเมื่อเครื่องเสียงรถเริ่มทำงาน</string>
+    <string name="set_screen_off">บันทึกต่อเมื่อปิดหน้าจอ</string>
+    <string name="set_gps">เส้นทาง GPS (.srt และ .gpx)</string>
+    <string name="about">เกี่ยวกับ</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. บันทึกแบบวนซ้ำ กล้อง USB เป็น MJPEG AVI โดยไม่เข้ารหัสใหม่ กล้อง Android เป็น H.264 MP4</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d นาที</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · กล้อง %1$s (%2$s)</string>
+    <string name="facing_front">หน้า</string>
+    <string name="facing_back">หลัง</string>
+    <string name="facing_external">ภายนอก</string>
+</resources>

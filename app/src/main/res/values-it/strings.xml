@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Diretta</string>
+    <string name="tab_videos">Video</string>
+    <string name="tab_settings">Impostazioni</string>
+    <string name="record">Registra</string>
+    <string name="stop">Ferma</string>
+    <string name="protect">Proteggi</string>
+    <string name="delete">Elimina</string>
+    <string name="protected_done">Clip protetta</string>
+    <string name="not_recording">Registrazione non attiva</string>
+    <string name="no_preview">Registrazione in corso (nessuna anteprima per questa telecamera)</string>
+    <string name="notif_recording">Dashcam in registrazione</string>
+    <string name="error_no_camera">Scegli una telecamera in Impostazioni</string>
+    <string name="error_camera_missing">Telecamera %1$s non trovata</string>
+    <string name="videos_summary">%1$d clip, %2$d protette · %3$.1f GB liberi</string>
+    <string name="no_videos">Ancora nessun video</string>
+    <string name="set_camera">Telecamera</string>
+    <string name="no_camera_found">Nessuna telecamera. Collega una telecamera USB, poi tocca Aggiorna.</string>
+    <string name="refresh">Aggiorna</string>
+    <string name="set_segment">Durata di una clip</string>
+    <string name="set_size">Dimensione immagine</string>
+    <string name="set_free">Spazio da lasciare libero</string>
+    <string name="set_volume">Archiviazione</string>
+    <string name="set_autostart">Registra all\'avvio dell\'autoradio</string>
+    <string name="set_screen_off">Continua a registrare a schermo spento</string>
+    <string name="set_gps">Traccia GPS (.srt e .gpx)</string>
+    <string name="about">Info</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Registrazione in loop, telecamere USB in MJPEG AVI senza ricodifica, telecamere Android in H.264 MP4.</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d min</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · telecamera %1$s (%2$s)</string>
+    <string name="facing_front">anteriore</string>
+    <string name="facing_back">posteriore</string>
+    <string name="facing_external">esterna</string>
+</resources>

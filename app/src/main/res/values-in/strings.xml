@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Langsung</string>
+    <string name="tab_videos">Video</string>
+    <string name="tab_settings">Setelan</string>
+    <string name="record">Rekam</string>
+    <string name="stop">Berhenti</string>
+    <string name="protect">Lindungi</string>
+    <string name="delete">Hapus</string>
+    <string name="protected_done">Klip dilindungi</string>
+    <string name="not_recording">Tidak merekam</string>
+    <string name="no_preview">Merekam (tidak ada pratinjau untuk kamera ini)</string>
+    <string name="notif_recording">Dashcam sedang merekam</string>
+    <string name="error_no_camera">Pilih kamera di Setelan</string>
+    <string name="error_camera_missing">Kamera %1$s tidak ditemukan</string>
+    <string name="videos_summary">%1$d klip, %2$d dilindungi · %3$.1f GB kosong</string>
+    <string name="no_videos">Belum ada video</string>
+    <string name="set_camera">Kamera</string>
+    <string name="no_camera_found">Tidak ada kamera. Colokkan kamera USB, lalu ketuk Muat ulang.</string>
+    <string name="refresh">Muat ulang</string>
+    <string name="set_segment">Durasi klip</string>
+    <string name="set_size">Ukuran gambar</string>
+    <string name="set_free">Ruang yang dibiarkan kosong</string>
+    <string name="set_volume">Penyimpanan</string>
+    <string name="set_autostart">Rekam saat head unit menyala</string>
+    <string name="set_screen_off">Tetap merekam saat layar mati</string>
+    <string name="set_gps">Rute GPS (.srt dan .gpx)</string>
+    <string name="about">Tentang</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Perekaman berulang, kamera USB dalam MJPEG AVI tanpa encode ulang, kamera Android dalam H.264 MP4.</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d mnt</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · kamera %1$s (%2$s)</string>
+    <string name="facing_front">depan</string>
+    <string name="facing_back">belakang</string>
+    <string name="facing_external">eksternal</string>
+</resources>

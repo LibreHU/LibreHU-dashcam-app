@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Live</string>
+    <string name="tab_videos">Videoclipuri</string>
+    <string name="tab_settings">Setări</string>
+    <string name="record">Înregistrează</string>
+    <string name="stop">Oprește</string>
+    <string name="protect">Protejează</string>
+    <string name="delete">Șterge</string>
+    <string name="protected_done">Clip protejat</string>
+    <string name="not_recording">Nu se înregistrează</string>
+    <string name="no_preview">Se înregistrează (fără previzualizare pentru această cameră)</string>
+    <string name="notif_recording">Dashcam înregistrează</string>
+    <string name="error_no_camera">Alege o cameră în Setări</string>
+    <string name="error_camera_missing">Camera %1$s nu a fost găsită</string>
+    <string name="videos_summary">%1$d clipuri, %2$d protejate · %3$.1f GB liberi</string>
+    <string name="no_videos">Niciun videoclip încă</string>
+    <string name="set_camera">Cameră</string>
+    <string name="no_camera_found">Nicio cameră. Conectează o cameră USB, apoi apasă Reîmprospătează.</string>
+    <string name="refresh">Reîmprospătează</string>
+    <string name="set_segment">Durata unui clip</string>
+    <string name="set_size">Dimensiunea imaginii</string>
+    <string name="set_free">Spațiu păstrat liber</string>
+    <string name="set_volume">Stocare</string>
+    <string name="set_autostart">Înregistrează la pornirea unității</string>
+    <string name="set_screen_off">Continuă înregistrarea cu ecranul stins</string>
+    <string name="set_gps">Traseu GPS (.srt și .gpx)</string>
+    <string name="about">Despre</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Înregistrare în buclă, camere USB în MJPEG AVI fără recodare, camere Android în H.264 MP4.</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d min</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · camera %1$s (%2$s)</string>
+    <string name="facing_front">față</string>
+    <string name="facing_back">spate</string>
+    <string name="facing_external">externă</string>
+</resources>

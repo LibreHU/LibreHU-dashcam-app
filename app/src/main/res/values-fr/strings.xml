@@ -27,4 +27,12 @@
     <string name="set_gps">Trace GPS (.srt et .gpx)</string>
     <string name="about">Infos</string>
     <string name="about_text">Basé sur LibreHU – https://github.com/LibreHU · GNU AGPL v3. Enregistrement en boucle, caméras USB en MJPEG AVI sans réencodage, caméras Android en H.264 MP4.</string>
+    <string name="size_mb">%1$.0f Mo</string>
+    <string name="size_gb">%1$d Go</string>
+    <string name="minutes">%1$d min</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · caméra %1$s (%2$s)</string>
+    <string name="facing_front">avant</string>
+    <string name="facing_back">arrière</string>
+    <string name="facing_external">externe</string>
 </resources>

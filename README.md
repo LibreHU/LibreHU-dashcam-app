@@ -19,6 +19,7 @@ route, séquences protégées, trace GPS. English: [README.en.md](README.en.md).
 - **Lecteur intégré** : AVI MJPEG (Android n'en lit pas) et MP4.
 - **Démarrage automatique** au démarrage de l'autoradio, arrêt propre écran éteint / extinction (sauf réglage).
 - Écrans pensés pour la voiture : cibles de 76 dp et plus, texte de 24 sp, thème sombre.
+- **20 langues** : les 18 d'Open Headunit, plus français et anglais (`app/src/main/res/values-*`).
 
 Les vidéos sont dans `Android/data/org.librehu.dashcam/files/DashCam/` du stockage choisi (interne, carte SD ou
 clé USB) : pas de permission de stockage nécessaire.
@@ -36,6 +37,12 @@ règle SELinux, comme LibreHU-service).
 
 v1, **pas encore testée sur un autoradio**. Pas d'incrustation de la date dans l'image (sous-titres .srt à la place),
 pas d'audio, pas d'aperçu pour les caméras Camera2.
+
+## Construction
+
+APK release avec R8 (code et ressources réduits, sans obfuscation), seulement les 20 langues de l'appli et pas de
+bloc de dépendances (comme les autres applis LibreHU). La CI annule le build en cours d'une branche à chaque nouveau
+push, garde le cache Gradle (écrit seulement par `main`) et lance tests + APK en un seul appel Gradle.
 
 ## Signature
 

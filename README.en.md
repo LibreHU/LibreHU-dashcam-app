@@ -11,6 +11,9 @@ track. Français : [README.md](README.md).
   wheel key with LibreHU BtnRemap): the current and previous clips move to `Protected/`.
 - **GPS**: `.srt` (date, speed, position each second, shown as subtitles) and `.gpx` next to each clip.
 - **Built-in player** for MJPEG AVI (Android has none) and MP4. Auto start at boot. Car-sized UI (76 dp targets).
+- **20 languages**: the 18 of Open Headunit, plus French and English.
+
+Release APK with R8 (code and resources shrunk, no obfuscation), only the app's 20 languages, no dependency block.
 
 Videos: `Android/data/org.librehu.dashcam/files/DashCam/` on the chosen volume (internal, SD card or USB drive).
 

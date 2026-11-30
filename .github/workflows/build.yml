@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write # rolling release per branch (LibreHU OTA)
 
+# One build per branch: a new push cancels the build still running for the same branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,8 +30,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Gradle
+      - name: Gradle (wrapper, dependencies and build cache kept between runs)
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Android SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
@@ -52,11 +59,8 @@ jobs:
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
-
-      - name: Build APK (release, R8)
-        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Unit tests and APK (release, R8), one Gradle run
+        run: ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease
 
       - name: Check the signing certificate
         if: steps.key.outputs.signed == 'true'

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">实时</string>
+    <string name="tab_videos">视频</string>
+    <string name="tab_settings">设置</string>
+    <string name="record">录制</string>
+    <string name="stop">停止</string>
+    <string name="protect">保护</string>
+    <string name="delete">删除</string>
+    <string name="protected_done">片段已保护</string>
+    <string name="not_recording">未在录制</string>
+    <string name="no_preview">正在录制（此摄像头无预览）</string>
+    <string name="notif_recording">行车记录仪正在录制</string>
+    <string name="error_no_camera">请在设置中选择摄像头</string>
+    <string name="error_camera_missing">未找到摄像头 %1$s</string>
+    <string name="videos_summary">%1$d 个片段，%2$d 个已保护 · 剩余 %3$.1f GB</string>
+    <string name="no_videos">暂无视频</string>
+    <string name="set_camera">摄像头</string>
+    <string name="no_camera_found">未找到摄像头。请连接 USB 摄像头，然后点“刷新”。</string>
+    <string name="refresh">刷新</string>
+    <string name="set_segment">片段时长</string>
+    <string name="set_size">画面尺寸</string>
+    <string name="set_free">保留可用空间</string>
+    <string name="set_volume">存储</string>
+    <string name="set_autostart">车机启动时开始录制</string>
+    <string name="set_screen_off">熄屏后继续录制</string>
+    <string name="set_gps">GPS 轨迹（.srt 和 .gpx）</string>
+    <string name="about">关于</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. 循环录制，USB 摄像头以 MJPEG AVI 保存（不重新编码），Android 摄像头以 H.264 MP4 保存。</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d 分钟</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · 摄像头 %1$s (%2$s)</string>
+    <string name="facing_front">前置</string>
+    <string name="facing_back">后置</string>
+    <string name="facing_external">外接</string>
+</resources>

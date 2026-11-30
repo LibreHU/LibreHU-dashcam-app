@@ -73,7 +73,7 @@ fun VideosScreen(onPlay: (Segment) -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text(label(seg.video), fontSize = 24.sp, color = Color.White)
                         Text(
-                            "%.0f Mo · %s".format(seg.video.length() / 1048576.0, seg.video.extension.uppercase()),
+                            stringResource(R.string.size_mb, seg.video.length() / 1048576.0) + " · " + seg.video.extension.uppercase(),
                             fontSize = 16.sp,
                             color = Color(0xFF9AA6B5),
                         )

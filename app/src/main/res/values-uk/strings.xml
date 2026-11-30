@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Наживо</string>
+    <string name="tab_videos">Відео</string>
+    <string name="tab_settings">Налаштування</string>
+    <string name="record">Записувати</string>
+    <string name="stop">Стоп</string>
+    <string name="protect">Захистити</string>
+    <string name="delete">Видалити</string>
+    <string name="protected_done">Ролик захищено</string>
+    <string name="not_recording">Запис не ведеться</string>
+    <string name="no_preview">Іде запис (без попереднього перегляду для цієї камери)</string>
+    <string name="notif_recording">Відеореєстратор: іде запис</string>
+    <string name="error_no_camera">Виберіть камеру в налаштуваннях</string>
+    <string name="error_camera_missing">Камеру %1$s не знайдено</string>
+    <string name="videos_summary">Роликів: %1$d, захищено: %2$d · вільно %3$.1f ГБ</string>
+    <string name="no_videos">Відео поки немає</string>
+    <string name="set_camera">Камера</string>
+    <string name="no_camera_found">Камеру не знайдено. Підключіть USB-камеру й натисніть «Оновити».</string>
+    <string name="refresh">Оновити</string>
+    <string name="set_segment">Тривалість ролика</string>
+    <string name="set_size">Розмір зображення</string>
+    <string name="set_free">Залишати вільним</string>
+    <string name="set_volume">Сховище</string>
+    <string name="set_autostart">Починати запис під час запуску магнітоли</string>
+    <string name="set_screen_off">Продовжувати запис із вимкненим екраном</string>
+    <string name="set_gps">GPS-трек (.srt і .gpx)</string>
+    <string name="about">Про застосунок</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Циклічний запис, USB-камери в MJPEG AVI без перекодування, камери Android у H.264 MP4.</string>
+    <string name="size_mb">%1$.0f МБ</string>
+    <string name="size_gb">%1$d ГБ</string>
+    <string name="minutes">%1$d хв</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · камера %1$s (%2$s)</string>
+    <string name="facing_front">фронтальна</string>
+    <string name="facing_back">задня</string>
+    <string name="facing_external">зовнішня</string>
+</resources>

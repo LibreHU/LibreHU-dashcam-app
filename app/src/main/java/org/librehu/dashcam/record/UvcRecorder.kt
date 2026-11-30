@@ -86,15 +86,16 @@ class UvcRecorder(
                     data = jpegOut.toByteArray()
                     len = data.size
                 }
-                val current = writer
+                var current = writer
                 if (current == null || now - segStart >= segmentMs || current.bytes > AviWriter.MAX_BYTES) {
                     current?.let { close(it) }
                     val file = listener.newFile("avi")
-                    writer = AviWriter(file, w, h)
+                    current = AviWriter(file, w, h)
+                    writer = current
                     segStart = now
                     listener.segmentStarted(file)
                 }
-                writer?.write(data, len, now)
+                current.write(data, len, now)
                 if (now - lastPreview >= 200) {
                     lastPreview = now
                     listener.preview(data.copyOf(len))

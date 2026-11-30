@@ -28,4 +28,12 @@
     <string name="set_gps">GPS track (.srt and .gpx)</string>
     <string name="about">About</string>
     <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Loop recording, USB cameras in MJPEG AVI without re-encoding, Android cameras in H.264 MP4.</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d min</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · camera %1$s (%2$s)</string>
+    <string name="facing_front">front</string>
+    <string name="facing_back">back</string>
+    <string name="facing_external">external</string>
 </resources>

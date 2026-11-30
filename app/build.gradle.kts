@@ -35,6 +35,21 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
+
+        // Size: keep only the 20 languages of the app (the 18 of Open Headunit + fr + en). AndroidX / Material
+        // bring ~80 more that would stay in the APK otherwise.
+        resourceConfigurations.addAll(
+            listOf(
+                "en", "fr", "cs", "es", "hi", "in", "it", "ka", "ko", "nl", "pt-rBR", "pt-rPT", "ro", "ru", "th", "tr",
+                "uk", "vi", "zh-rCN", "zh-rTW",
+            ),
+        )
+    }
+
+    // Size: no dependency metadata block in the APK (only Google Play reads it; LibreHU apps ship by OTA).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     externalNativeBuild {

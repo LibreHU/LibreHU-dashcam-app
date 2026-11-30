@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Directo</string>
+    <string name="tab_videos">Vídeos</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="record">Grabar</string>
+    <string name="stop">Detener</string>
+    <string name="protect">Proteger</string>
+    <string name="delete">Eliminar</string>
+    <string name="protected_done">Clip protegido</string>
+    <string name="not_recording">Sin grabar</string>
+    <string name="no_preview">Grabando (sin vista previa para esta cámara)</string>
+    <string name="notif_recording">Dashcam grabando</string>
+    <string name="error_no_camera">Elige una cámara en Ajustes</string>
+    <string name="error_camera_missing">No se encuentra la cámara %1$s</string>
+    <string name="videos_summary">%1$d clips, %2$d protegidos · %3$.1f GB libres</string>
+    <string name="no_videos">Aún no hay vídeos</string>
+    <string name="set_camera">Cámara</string>
+    <string name="no_camera_found">No hay ninguna cámara. Conecta una cámara USB y pulsa Actualizar.</string>
+    <string name="refresh">Actualizar</string>
+    <string name="set_segment">Duración de cada clip</string>
+    <string name="set_size">Tamaño de imagen</string>
+    <string name="set_free">Espacio libre que se conserva</string>
+    <string name="set_volume">Almacenamiento</string>
+    <string name="set_autostart">Grabar al arrancar la radio</string>
+    <string name="set_screen_off">Seguir grabando con la pantalla apagada</string>
+    <string name="set_gps">Ruta GPS (.srt y .gpx)</string>
+    <string name="about">Información</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Grabación en bucle, cámaras USB en MJPEG AVI sin recodificar, cámaras Android en H.264 MP4.</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d min</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · cámara %1$s (%2$s)</string>
+    <string name="facing_front">frontal</string>
+    <string name="facing_back">trasera</string>
+    <string name="facing_external">externa</string>
+</resources>

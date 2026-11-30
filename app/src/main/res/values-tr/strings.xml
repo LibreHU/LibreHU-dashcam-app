@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_live">Canlı</string>
+    <string name="tab_videos">Videolar</string>
+    <string name="tab_settings">Ayarlar</string>
+    <string name="record">Kaydet</string>
+    <string name="stop">Durdur</string>
+    <string name="protect">Koru</string>
+    <string name="delete">Sil</string>
+    <string name="protected_done">Klip korundu</string>
+    <string name="not_recording">Kayıt yok</string>
+    <string name="no_preview">Kayıt sürüyor (bu kamera için önizleme yok)</string>
+    <string name="notif_recording">Araç kamerası kaydediyor</string>
+    <string name="error_no_camera">Ayarlar\'dan bir kamera seçin</string>
+    <string name="error_camera_missing">%1$s kamerası bulunamadı</string>
+    <string name="videos_summary">%1$d klip, %2$d korumalı · %3$.1f GB boş</string>
+    <string name="no_videos">Henüz video yok</string>
+    <string name="set_camera">Kamera</string>
+    <string name="no_camera_found">Kamera bulunamadı. Bir USB kamera takın ve Yenile\'ye dokunun.</string>
+    <string name="refresh">Yenile</string>
+    <string name="set_segment">Klip süresi</string>
+    <string name="set_size">Görüntü boyutu</string>
+    <string name="set_free">Boş bırakılacak alan</string>
+    <string name="set_volume">Depolama</string>
+    <string name="set_autostart">Multimedya açılınca kaydet</string>
+    <string name="set_screen_off">Ekran kapalıyken kayda devam et</string>
+    <string name="set_gps">GPS rotası (.srt ve .gpx)</string>
+    <string name="about">Hakkında</string>
+    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3. Döngülü kayıt, USB kameralar yeniden kodlamadan MJPEG AVI olarak, Android kameralar H.264 MP4 olarak.</string>
+    <string name="size_mb">%1$.0f MB</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="minutes">%1$d dk</string>
+    <string name="camera_usb">USB · %1$s (%2$s)</string>
+    <string name="camera_android">Android · kamera %1$s (%2$s)</string>
+    <string name="facing_front">ön</string>
+    <string name="facing_back">arka</string>
+    <string name="facing_external">harici</string>
+</resources>

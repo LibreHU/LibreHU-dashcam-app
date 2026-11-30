@@ -44,7 +44,7 @@ fun SettingsScreen() {
     var tick by remember { mutableIntStateOf(0) }
     val cameras =
         remember(tick) {
-            val uvc = UvcCameras.list().map { it.id to "USB · ${it.name} (${it.node})" }
+            val uvc = UvcCameras.list().map { it.id to context.getString(R.string.camera_usb, it.name, it.node) }
             val cam2 =
                 runCatching {
                     val m = context.getSystemService(CameraManager::class.java)
@@ -52,11 +52,11 @@ fun SettingsScreen() {
                         val facing = m.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING)
                         val kind =
                             when (facing) {
-                                CameraCharacteristics.LENS_FACING_FRONT -> "front"
-                                CameraCharacteristics.LENS_FACING_BACK -> "back"
-                                else -> "external"
+                                CameraCharacteristics.LENS_FACING_FRONT -> R.string.facing_front
+                                CameraCharacteristics.LENS_FACING_BACK -> R.string.facing_back
+                                else -> R.string.facing_external
                             }
-                        id to "Android · camera $id ($kind)"
+                        id to context.getString(R.string.camera_android, id, context.getString(kind))
                     }
                 }.getOrDefault(emptyList())
             uvc + cam2
@@ -75,7 +75,7 @@ fun SettingsScreen() {
         Section(stringResource(R.string.set_segment))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(1, 3, 5).forEach { m ->
-                Choice("$m min", s.segmentMinutes == m, Modifier.weight(1f)) {
+                Choice(stringResource(R.string.minutes, m), s.segmentMinutes == m, Modifier.weight(1f)) {
                     s.segmentMinutes = m
                     tick++
                 }
@@ -95,7 +95,7 @@ fun SettingsScreen() {
         Section(stringResource(R.string.set_free))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(1024, 2048, 5120).forEach { mb ->
-                Choice("${mb / 1024} Go", s.keepFreeMb == mb, Modifier.weight(1f)) {
+                Choice(stringResource(R.string.size_gb, mb / 1024), s.keepFreeMb == mb, Modifier.weight(1f)) {
                     s.keepFreeMb = mb
                     tick++
                 }
