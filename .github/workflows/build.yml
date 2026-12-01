@@ -47,7 +47,9 @@ jobs:
           # This app uses the NEW key for new LibreHU apps (alias librehu-apps), never the old public one.
           # Without the secrets the APK is signed with the debug key and is NOT published.
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/librehu-apps.jks"
+            # Secrets pasted with a new line or a CRLF (PowerShell pipe) still work: no blank or line break kept.
+            KEYSTORE_PASSWORD=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n')
+            tr -d ' \r\n' <<<"$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/librehu-apps.jks"
             {
               echo "LIBREHU_KEYSTORE=$RUNNER_TEMP/librehu-apps.jks"
               echo "LIBREHU_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
