@@ -229,7 +229,7 @@ class DashcamService :
         }
         if (!granted(Manifest.permission.CAMERA)) {
             state.value = DashcamState(error = getString(R.string.error_permission))
-            Notify.toast(this, R.string.error_permission)
+            Notify.alert(this, R.string.error_permission)
             return
         }
         if (settings.keepAliveRoot) KeepAlive.applyRoot(this)
@@ -350,7 +350,7 @@ class DashcamService :
             val s = store ?: return
             val keep = settings.keepFreeMb * 1024L * 1024L
             s.enforce(keep, currentStamp)
-            if (s.freeBytes() < keep / 2) Notify.toast(this, R.string.toast_storage_full)
+            if (s.freeBytes() < keep / 2) Notify.alert(this, R.string.toast_storage_full)
         }
     }
 

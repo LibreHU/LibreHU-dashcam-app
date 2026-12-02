@@ -12,7 +12,10 @@ import org.librehu.dashcam.uvc.Root
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Short messages on the screen, at most once every 8 s for the same text (setting « toasts »). */
+/**
+ * Short messages on the screen, at most once every 8 s for the same text. [toast]: information, silenced by the
+ * setting « toasts » ; [alert]: a fault the user must hear of (storage full, permission), always shown.
+ */
 object Notify {
     private val main = Handler(Looper.getMainLooper())
     private val last = HashMap<String, Long>()
@@ -20,9 +23,21 @@ object Notify {
     fun toast(
         context: Context,
         text: String,
+    ) = show(context, text, force = false)
+
+    fun alert(
+        context: Context,
+        res: Int,
+        vararg args: Any,
+    ) = show(context, context.getString(res, *args), force = true)
+
+    private fun show(
+        context: Context,
+        text: String,
+        force: Boolean,
     ) {
         val app = context.applicationContext
-        if (!Settings(app).toasts) return
+        if (!force && !Settings(app).toasts) return
         val now = SystemClock.elapsedRealtime()
         synchronized(last) {
             val t = last[text]

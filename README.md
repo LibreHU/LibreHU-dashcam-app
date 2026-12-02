@@ -31,12 +31,20 @@ route, séquences protégées, trace GPS. English: [README.en.md](README.en.md).
 - **Jamais arrêtée** : service au premier plan, alarme de garde toutes les 3 min, avec root liste blanche d'économie
   de batterie et droits en arrière-plan ; sur la ROM stock, l'appli signale s'il manque la liste blanche QuickBoot
   (zip « QuickBoot whitelist » des Tweaks de LibreHU Apps, version 2).
-- **Messages courts** (toasts) : enregistrement démarré / arrêté, caméra perdue / revenue, stockage plein (désactivables).
+- **Messages courts** (toasts) : enregistrement démarré / arrêté, caméra perdue / revenue (désactivables) ; les alertes
+  (stockage presque plein, autorisation Caméra manquante) s'affichent toujours.
+- **Gestes sûrs** : **Arrêter** demande un 2e appui dans les 4 s (Protéger est le premier bouton, Arrêter vient après) ;
+  supprimer une vidéo aussi (« Appuie encore pour supprimer »), et une vidéo protégée doit d'abord être libérée. En
+  enregistrement, un changement de caméra, de stockage ou de micro relance les caméras une seule fois, 1,5 s après le
+  dernier choix (la page le dit).
+- **Autorisations** : demandées depuis l'écran Direct, avec leur raison (caméra pour filmer, position pour la vitesse et
+  la trace GPS, micro pour le son) ; refusées pour de bon, le bouton ouvre la page de l'appli dans les réglages
+  d'Android.
 - **Racing** : grande vitesse (GPS / OBD-II / CAN), jusqu'à 6 valeurs moteur au choix par OBD-II et / ou CAN
   (régime, températures, papillon, charge, pression d'admission, turbo, avance, débit d'air, batterie, consommation,
   carburant, rapport, volant…), **accéléromètre G** (capteur de l'autoradio, capteur externe vu par Android, ou calculé
   avec la vitesse et le cap GPS), trace et pics, calibration.
-- **Lecteur intégré** : TS / MP4 avec Media3 (avance rapide), AVI MJPEG avec son.
+- **Lecteur intégré** : TS / MP4 avec Media3 (avance rapide), AVI MJPEG avec son ; fichier abîmé : message clair.
 - Écrans pensés pour la voiture et **au thème de LibreHU Launcher** (style moderne ≈ Android Auto, ou usine /
   LHU-Link) : rail à gauche, cibles de 76 dp et plus, texte de 24 sp, focus visible aux touches ; **20 langues**.
 

@@ -3,6 +3,9 @@ package org.librehu.dashcam.ui
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,12 +18,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Speed
@@ -45,6 +51,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -77,9 +85,31 @@ import org.librehu.dashcam.record.AudioHub
 import org.librehu.dashcam.storage.SegmentStore
 import org.librehu.dashcam.uvc.UvcCameras
 
-/** Restarts the recording with new camera settings (nothing when not recording). */
+private val reloadHandler = Handler(Looper.getMainLooper())
+private val RELOAD_TOKEN = Any()
+
+/**
+ * Restarts the recording with new camera settings (nothing when not recording), 1.5 s after the last change: trying
+ * three sizes in a row restarts the cameras once, not three times.
+ */
 private fun reload(context: Context) {
-    if (DashcamService.state.value.recording) DashcamService.send(context, DashcamService.ACTION_RELOAD)
+    if (!DashcamService.state.value.recording) return
+    val app = context.applicationContext
+    reloadHandler.removeCallbacksAndMessages(RELOAD_TOKEN)
+    reloadHandler.postAtTime(
+        { if (DashcamService.state.value.recording) DashcamService.send(app, DashcamService.ACTION_RELOAD) },
+        RELOAD_TOKEN,
+        SystemClock.uptimeMillis() + 1500,
+    )
+}
+
+/** Said on the pages whose changes restart the recording, while it runs. */
+@Composable
+private fun ReloadNotice() {
+    val recording = DashcamService.state.collectAsState().value.recording
+    if (recording) {
+        Text(stringResource(R.string.reload_notice), color = CarColors.palette.textDim, fontSize = Car.small, modifier = Modifier.padding(bottom = 8.dp))
+    }
 }
 
 @Composable
@@ -106,12 +136,7 @@ fun SettingsRoot(push: (Route) -> Unit) {
         LinkRow(stringResource(R.string.set_sound), stringResource(R.string.set_sound_sub), Icons.Filled.Mic) { push(Route.Sound) }
         LinkRow(stringResource(R.string.set_startup), stringResource(R.string.set_startup_sub), Icons.Filled.PowerSettingsNew) { push(Route.Startup) }
         LinkRow(stringResource(R.string.set_racing), stringResource(R.string.set_racing_sub), Icons.Filled.Speed) { push(Route.RacingSettings) }
-        LinkRow(
-            stringResource(R.string.about),
-            "LibreHU Dashcam ${BuildConfig.VERSION_NAME}\n" + stringResource(R.string.about_text),
-            Icons.Filled.Info,
-            chevron = false,
-        ) {}
+        InfoRow(stringResource(R.string.about), "LibreHU Dashcam ${BuildConfig.VERSION_NAME}\n" + stringResource(R.string.about_text), Icons.Filled.Info)
     }
 }
 
@@ -189,6 +214,9 @@ fun AddCameraPage(
     }
     Page(stringResource(R.string.camera_add), onBack) {
         val list = found
+        if (list == null) {
+            Text(stringResource(R.string.camera_searching), color = CarColors.palette.textDim, fontSize = Car.body, modifier = Modifier.padding(vertical = 12.dp))
+        }
         if (list != null && list.isEmpty()) {
             Text(stringResource(R.string.no_camera_found), color = CarColors.palette.textDim, fontSize = Car.body, modifier = Modifier.padding(vertical = 12.dp))
         }
@@ -229,6 +257,7 @@ fun CameraPage(
         reload(context)
     }
     Page(cam.name, onBack) {
+        ReloadNotice()
         // The name is used from the next start (file names, overlay): no restart on each letter.
         NameField(stringResource(R.string.camera_name), cam.name) {
             val n = cam.copy(name = it.ifBlank { cam.name })
@@ -366,8 +395,9 @@ private fun Swatches(
     val p = CarColors.palette
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(cardShape()).background(p.surface).padding(horizontal = 20.dp, vertical = 12.dp)) {
         Text(stringResource(R.string.overlay_color), color = p.text, fontSize = Car.body)
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OVERLAY_COLORS.forEach { c ->
+        Row(Modifier.padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OVERLAY_COLORS.forEachIndexed { i, c ->
+                val name = OVERLAY_COLOR_NAMES.getOrNull(i)?.let { stringResource(it) } ?: ""
                 Box(
                     Modifier
                         .size(Car.target)
@@ -375,12 +405,26 @@ private fun Swatches(
                         .background(Color(c))
                         .then(if (c == selected) Modifier.border(4.dp, p.text, CircleShape) else Modifier)
                         .carFocus(CircleShape)
-                        .clickable(role = Role.RadioButton) { onSelect(c) },
+                        .selectable(selected = c == selected, role = Role.RadioButton) { onSelect(c) }
+                        .semantics { contentDescription = name },
                 )
             }
         }
     }
 }
+
+/** Names of [OVERLAY_COLORS], same order (TalkBack reads them; the swatches show only the colour). */
+private val OVERLAY_COLOR_NAMES =
+    listOf(
+        R.string.color_white,
+        R.string.color_yellow,
+        R.string.color_orange,
+        R.string.color_green,
+        R.string.color_cyan,
+        R.string.color_blue,
+        R.string.color_red,
+        R.string.color_pink,
+    )
 
 fun kindLabel(k: OverlayKind): Int =
     when (k) {
@@ -416,13 +460,13 @@ fun RecordingPage(onBack: () -> Unit) {
     var est by remember { mutableStateOf<Estimate?>(null) }
     LaunchedEffect(keep, volume) { est = withContext(Dispatchers.IO) { estimate(context, s) } }
     Page(stringResource(R.string.set_recording), onBack) {
+        ReloadNotice()
         est?.let {
-            LinkRow(
+            InfoRow(
                 stringResource(R.string.estimate_title, duration(context, it.loopSeconds)),
                 stringResource(R.string.estimate_sub, gigabytes(it.freeBytes), gigabytes(it.protectedBytes), it.bytesPerSecond / 1_000_000.0),
                 Icons.Filled.SdStorage,
-                chevron = false,
-            ) {}
+            )
         }
         ChoiceRow(stringResource(R.string.set_segment), listOf(1, 3, 5, 10).map { it to stringResource(R.string.minutes, it) }, minutes) {
             minutes = it
@@ -467,7 +511,18 @@ fun SoundPage(onBack: () -> Unit) {
     val usb = remember { AudioHub.usbInputs(context).mapNotNull { it.productName?.toString() }.distinct() }
     val inUse by AudioHub.device.collectAsState()
     val error by AudioHub.error.collectAsState()
+    val askMic = rememberPermissionAsker(arrayOf(android.Manifest.permission.RECORD_AUDIO), android.Manifest.permission.RECORD_AUDIO)
+    // Re-read when coming back from the system dialog or Android's settings.
+    var micTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            micTick++
+        }
+    }
+    val micAllowed = micTick >= 0 && AudioHub.allowed(context)
     Page(stringResource(R.string.set_sound), onBack) {
+        ReloadNotice()
         ChoiceRow(
             stringResource(R.string.mic_source),
             listOf(
@@ -494,9 +549,12 @@ fun SoundPage(onBack: () -> Unit) {
                 }
             }
         }
+        if (!micAllowed && mic != MicChoice.OFF) {
+            LinkRow(stringResource(R.string.mic_no_permission), stringResource(R.string.perm_allow), Icons.Filled.MicOff, CarColors.palette.warning) { askMic() }
+        }
         Text(
             when {
-                !AudioHub.allowed(context) -> stringResource(R.string.mic_no_permission)
+                !micAllowed -> stringResource(R.string.mic_no_permission)
                 error != null -> stringResource(R.string.mic_error, error ?: "")
                 inUse != null -> stringResource(R.string.mic_in_use, inUse ?: "")
                 else -> stringResource(R.string.mic_idle)

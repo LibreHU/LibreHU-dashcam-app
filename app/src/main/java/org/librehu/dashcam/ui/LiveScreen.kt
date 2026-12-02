@@ -1,8 +1,18 @@
 package org.librehu.dashcam.ui
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings as AndroidSettings
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,14 +24,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,11 +54,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -92,8 +115,50 @@ fun duration(
 
 fun gigabytes(bytes: Long): String = String.format(java.util.Locale.getDefault(), "%.1f", bytes / 1_073_741_824.0)
 
+/** Permissions the recording uses: camera (picture), location (speed, GPS track), microphone (sound), notifications. */
+private fun wantedPermissions(): Array<String> {
+    val wanted = mutableListOf(Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.RECORD_AUDIO)
+    if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
+    return wanted.toTypedArray()
+}
+
+private fun granted(
+    context: Context,
+    permission: String,
+) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+/** Opens Android's page of this app (permissions), for a permission Android no longer offers to ask. */
+fun openAppSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
+
+/**
+ * Asks [permissions] with the system dialog; when [mustHave] is still refused and Android will not show its dialog
+ * again (« don't ask again », or a second refusal), opens the app's page in Android's settings instead.
+ */
 @Composable
-fun LiveScreen() {
+fun rememberPermissionAsker(
+    permissions: Array<String>,
+    mustHave: String,
+): () -> Unit {
+    val context = LocalContext.current
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val activity = context as? Activity
+            if (result[mustHave] != true && activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(activity, mustHave)) {
+                openAppSettings(context)
+            }
+        }
+    return { launcher.launch(permissions) }
+}
+
+@Composable
+fun LiveScreen(onAddCamera: () -> Unit) {
     val context = LocalContext.current
     val p = CarColors.palette
     val settings = remember { Settings(context) }
@@ -103,6 +168,18 @@ fun LiveScreen() {
     var focused by remember { mutableStateOf<String?>(null) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var est by remember { mutableStateOf<Estimate?>(null) }
+    // Stop needs a second tap within 4 s: the big Stop button sits next to Protect, which is pressed in a hurry.
+    var stopArmed by remember { mutableStateOf(false) }
+    LaunchedEffect(stopArmed) {
+        if (stopArmed) {
+            delay(4000)
+            stopArmed = false
+        }
+    }
+    LaunchedEffect(state.recording) { stopArmed = false }
+    val askPermissions = rememberPermissionAsker(wantedPermissions(), Manifest.permission.CAMERA)
+    // Single camera shown: Back returns to the grid.
+    BackHandler(enabled = focused != null) { focused = null }
     LaunchedEffect(Unit) {
         while (true) {
             now = System.currentTimeMillis()
@@ -117,12 +194,23 @@ fun LiveScreen() {
     }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
+            // `now` changes every second: a permission given in Android's settings shows up here without a restart.
+            val cameraAllowed = now > 0 && granted(context, Manifest.permission.CAMERA)
             when {
-                cameras.isEmpty() -> Message(stringResource(R.string.live_no_camera))
-                !state.recording -> Message(state.error ?: stringResource(R.string.not_recording))
+                !cameraAllowed ->
+                    MessageCard(
+                        stringResource(R.string.perm_rationale),
+                        stringResource(R.string.perm_allow),
+                        Icons.Filled.CameraAlt,
+                        Modifier.fillMaxSize(),
+                        askPermissions,
+                    )
+                cameras.isEmpty() ->
+                    MessageCard(stringResource(R.string.live_no_camera), stringResource(R.string.camera_add), Icons.Filled.Add, Modifier.fillMaxSize(), onAddCamera)
+                !state.recording -> MessageCard(state.error ?: stringResource(R.string.not_recording), modifier = Modifier.fillMaxSize())
                 else -> {
                     val shown = cameras.filter { focused == null || it.id == focused }
-                    CameraGrid(shown, statuses) { id -> focused = if (focused == null) id else null }
+                    CameraGrid(shown, statuses, single = focused != null) { id -> focused = if (focused == null) id else null }
                 }
             }
             if (state.protectedAt > 0 && now - state.protectedAt < 3000) {
@@ -130,18 +218,38 @@ fun LiveScreen() {
                     stringResource(R.string.protected_done),
                     color = Color.White,
                     fontSize = Car.title,
-                    modifier = Modifier.align(Alignment.Center).clip(cardShape()).background(Color(0xE01E7A46)).padding(20.dp),
+                    textAlign = TextAlign.Center,
+                    modifier =
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(24.dp)
+                            .clip(cardShape())
+                            .background(Color(0xE01E7A46))
+                            .padding(20.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (state.recording) {
-                BigButton(stringResource(R.string.stop), Icons.Filled.Stop, p.surfaceHigh, p.text) {
-                    DashcamService.send(context, DashcamService.ACTION_STOP)
-                }
+                // Protect first (the action of an incident), Stop after it and only on a second tap.
                 BigButton(stringResource(R.string.protect), Icons.Filled.Lock, p.record) {
                     DashcamService.send(context, DashcamService.ACTION_PROTECT)
+                }
+                Spacer(Modifier.width(16.dp))
+                BigButton(
+                    stringResource(if (stopArmed) R.string.stop_confirm else R.string.stop),
+                    Icons.Filled.Stop,
+                    if (stopArmed) p.warning else p.surfaceHigh,
+                    if (stopArmed) p.background else p.text,
+                ) {
+                    if (stopArmed) {
+                        stopArmed = false
+                        DashcamService.send(context, DashcamService.ACTION_STOP)
+                    } else {
+                        stopArmed = true
+                    }
                 }
             } else {
                 BigButton(stringResource(R.string.record), Icons.Filled.FiberManualRecord, p.record) {
@@ -156,6 +264,7 @@ fun LiveScreen() {
                         color = p.text,
                         fontSize = Car.body,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 est?.let {
@@ -163,7 +272,9 @@ fun LiveScreen() {
                         stringResource(R.string.live_estimate, duration(context, it.loopSeconds), gigabytes(it.freeBytes)),
                         color = p.textDim,
                         fontSize = Car.small,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
                     )
                 }
             }
@@ -172,16 +283,10 @@ fun LiveScreen() {
 }
 
 @Composable
-private fun Message(text: String) {
-    Box(Modifier.fillMaxSize().clip(cardShape()).background(CarColors.palette.surface), contentAlignment = Alignment.Center) {
-        Text(text, color = CarColors.palette.textDim, fontSize = Car.body, textAlign = TextAlign.Center, modifier = Modifier.padding(32.dp))
-    }
-}
-
-@Composable
 private fun CameraGrid(
     cameras: List<CameraConfig>,
     statuses: Map<String, CamStatus>,
+    single: Boolean,
     onTap: (String) -> Unit,
 ) {
     val n = cameras.size
@@ -200,7 +305,7 @@ private fun CameraGrid(
                     for (c in 0 until cols) {
                         val cam = cameras.getOrNull(r * cols + c)
                         Box(Modifier.weight(1f).fillMaxSize()) {
-                            if (cam != null) Tile(cam, statuses[cam.id]) { onTap(cam.id) }
+                            if (cam != null) Tile(cam, statuses[cam.id], single, showToggle = single || n > 1) { onTap(cam.id) }
                         }
                     }
                 }
@@ -214,7 +319,7 @@ private fun CameraGrid(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(cameras, key = { it.id }) { cam ->
-                Box(Modifier.fillMaxWidth().height(200.dp)) { Tile(cam, statuses[cam.id]) { onTap(cam.id) } }
+                Box(Modifier.fillMaxWidth().height(200.dp)) { Tile(cam, statuses[cam.id], single, showToggle = true) { onTap(cam.id) } }
             }
         }
     }
@@ -225,6 +330,8 @@ private fun CameraGrid(
 private fun Tile(
     cam: CameraConfig,
     status: CamStatus?,
+    single: Boolean,
+    showToggle: Boolean,
     onTap: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -264,12 +371,35 @@ private fun Tile(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val recording = status?.state == CamState.RECORDING
-            Dot(if (recording) p.record else p.warning, 14.dp)
+            val stateText = stringResource(if (recording) R.string.state_recording else R.string.state_waiting)
+            // On the dark veil over the picture whatever the theme: the light orange of the dark palette.
+            Box(Modifier.semantics { contentDescription = stateText }) { Dot(if (recording) p.record else Color(0xFFFFB74D), 14.dp) }
             Spacer(Modifier.width(8.dp))
-            Text(cam.name, color = Color.White, fontSize = Car.small, maxLines = 1)
+            Text(cam.name, color = Color.White, fontSize = Car.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (recording && status != null && status.fps > 0) {
-                Text("  ${status.width}×${status.height} · ${status.fps.toInt()} fps", color = Color(0xFFB8C2CF), fontSize = 16.sp, maxLines = 1)
+                Text(
+                    "  ${status.width}×${status.height} · ${status.fps.toInt()} fps",
+                    color = Color(0xFFB8C2CF),
+                    fontSize = Car.small,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+        }
+        if (showToggle) {
+            Icon(
+                if (single) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
+                contentDescription = stringResource(if (single) R.string.camera_show_all else R.string.camera_enlarge),
+                tint = Color.White,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .clip(cardShape())
+                        .background(Color(0xB0000000))
+                        .padding(6.dp)
+                        .size(32.dp),
+            )
         }
         if (status != null && status.state == CamState.WAITING) {
             Text(
@@ -277,7 +407,13 @@ private fun Tile(
                 color = Color.White,
                 fontSize = Car.small,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).clip(cardShape()).background(Color(0xC0000000)).padding(16.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .clip(cardShape())
+                        .background(Color(0xC0000000))
+                        .padding(16.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
     }

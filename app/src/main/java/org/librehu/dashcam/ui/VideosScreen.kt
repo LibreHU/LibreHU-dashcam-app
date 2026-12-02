@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -38,15 +39,20 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.librehu.dashcam.R
 import org.librehu.dashcam.Settings
 import org.librehu.dashcam.storage.Segment
 import org.librehu.dashcam.storage.SegmentStore
 import java.io.File
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 private sealed interface Filter {
     data object All : Filter
@@ -58,7 +64,10 @@ private sealed interface Filter {
     ) : Filter
 }
 
-/** Recorded videos, newest first; tap to play, protect / release, delete (second tap confirms). */
+/**
+ * Recorded videos, newest first; tap to play, protect / release, delete (second tap within 4 s confirms, with a text
+ * saying so; a protected video must be released first).
+ */
 @Composable
 fun VideosScreen(onPlay: (File) -> Unit) {
     val context = LocalContext.current
@@ -69,6 +78,12 @@ fun VideosScreen(onPlay: (File) -> Unit) {
     var filter by remember { mutableStateOf<Filter>(Filter.All) }
     var all by remember { mutableStateOf(emptyList<Segment>()) }
     var free by remember { mutableStateOf(0L) }
+    LaunchedEffect(armed) {
+        if (armed != null) {
+            delay(4000)
+            armed = null
+        }
+    }
     LaunchedEffect(refresh) {
         all = withContext(Dispatchers.IO) { store.list() }
         free = withContext(Dispatchers.IO) { store.freeBytes() }
@@ -90,7 +105,7 @@ fun VideosScreen(onPlay: (File) -> Unit) {
             fontSize = Car.small,
         )
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
+            Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Pill(stringResource(R.string.filter_all), filter == Filter.All) { filter = Filter.All }
@@ -124,7 +139,7 @@ fun VideosScreen(onPlay: (File) -> Unit) {
                     )
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(label(seg), color = p.text, fontSize = Car.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(videoTitle(seg.video), color = p.text, fontSize = Car.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             stringResource(R.string.size_mb, seg.video.length() / 1048576.0) + " · " + seg.video.extension.uppercase(),
                             color = p.textDim,
@@ -137,16 +152,19 @@ fun VideosScreen(onPlay: (File) -> Unit) {
                         p.text,
                     ) {
                         store.toggleProtect(seg)
+                        if (armed == seg.video) armed = null
                         refresh++
                     }
-                    RoundAction(Icons.Filled.Delete, stringResource(R.string.delete), if (armed == seg.video) p.record else p.textDim) {
-                        if (armed == seg.video) {
-                            store.delete(seg)
-                            armed = null
-                            refresh++
-                        } else {
-                            armed = seg.video
-                        }
+                    when {
+                        // Protected: no delete button, release it first (the lock button next to it).
+                        seg.protected -> Spacer(Modifier.size(Car.target))
+                        armed == seg.video ->
+                            ConfirmAction(stringResource(R.string.delete_confirm)) {
+                                store.delete(seg)
+                                armed = null
+                                refresh++
+                            }
+                        else -> RoundAction(Icons.Filled.Delete, stringResource(R.string.delete), p.textDim) { armed = seg.video }
                     }
                 }
             }
@@ -173,10 +191,35 @@ private fun RoundAction(
     }
 }
 
-/** 20261130_093012_Avant.ts → « 30/11/2026 09:30:12 · Avant ». */
-private fun label(s: Segment): String {
-    val n = s.stamp
-    if (n.length < 15) return s.video.nameWithoutExtension
-    val time = "${n.substring(6, 8)}/${n.substring(4, 6)}/${n.substring(0, 4)}  ${n.substring(9, 11)}:${n.substring(11, 13)}:${n.substring(13, 15)}"
+/** Second tap of a delete: the action spelled out, in the record colour. */
+@Composable
+private fun ConfirmAction(
+    label: String,
+    onClick: () -> Unit,
+) {
+    val p = CarColors.palette
+    Box(
+        Modifier
+            .heightIn(min = Car.target)
+            .clip(pillShape())
+            .background(p.record)
+            .carFocus(pillShape())
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = androidx.compose.ui.graphics.Color.White, fontSize = Car.small, fontWeight = FontWeight.Medium, maxLines = 1)
+    }
+}
+
+/**
+ * 20261130_093012_Avant.ts → date and time in the user's language (« 30/11/2026 09:30:12 · Avant » in French,
+ * « 11/30/26, 9:30:12 AM · Avant » in US English); the file name when it does not follow the pattern.
+ */
+fun videoTitle(video: File): String {
+    val s = Segment(video, false)
+    val date = runCatching { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).apply { isLenient = false }.parse(s.stamp) }.getOrNull()
+    if (s.stamp.length < 15 || date == null) return video.nameWithoutExtension
+    val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM, Locale.getDefault()).format(date)
     return if (s.camera.isEmpty()) time else "$time · ${s.camera}"
 }

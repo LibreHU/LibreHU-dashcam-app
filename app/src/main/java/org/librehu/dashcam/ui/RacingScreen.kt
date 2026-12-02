@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -51,9 +54,17 @@ import org.librehu.dashcam.overlay.OverlayData
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Why an engine value shows « -- » (nothing for 5 s from that source counts as missing, CarSnapshot). */
+private fun missingReason(source: ValueSource): Int =
+    when (source) {
+        ValueSource.OBD -> R.string.status_obd_no_data
+        ValueSource.CAN -> R.string.status_can_no_data
+        ValueSource.AUTO -> R.string.status_no_car_data
+    }
+
 /** Racing dashboard: speed, chosen engine values (OBD-II and / or CAN through LibreHU-service), G-force meter. */
 @Composable
-fun RacingScreen() {
+fun RacingScreen(onChooseGauges: () -> Unit) {
     val context = LocalContext.current
     val p = CarColors.palette
     val settings = remember { Settings(context) }
@@ -104,6 +115,17 @@ fun RacingScreen() {
             Text(if (unit == SpeedUnit.MPH) "mph" else "km/h", color = p.textDim, fontSize = Car.title)
             Spacer(Modifier.height(12.dp))
             Text(stringResource(speedSourceLabel(source)), color = p.accent, fontSize = Car.small)
+            if (kmh == null) {
+                // Automatic falls back on the GPS: without a fix, that is what is missing.
+                val reason =
+                    when (source) {
+                        SpeedSource.GPS -> R.string.status_gps_no_fix
+                        SpeedSource.OBD -> R.string.status_obd_no_data
+                        SpeedSource.CAN -> R.string.status_can_no_data
+                        SpeedSource.AUTO -> if (fix == null) R.string.status_gps_no_fix else R.string.status_no_car_data
+                    }
+                Text(stringResource(reason), color = p.warning, fontSize = Car.small, textAlign = TextAlign.Center)
+            }
             val maxShown = if (unit == SpeedUnit.MPH) maxSpeed / 1.609344 else maxSpeed
             Text(stringResource(R.string.racing_max, maxShown.roundToInt()), color = p.textDim, fontSize = Car.small)
         }
@@ -117,9 +139,9 @@ fun RacingScreen() {
                     Text(
                         stringResource(R.string.racing_peaks, fmt(peaks.braking), fmt(peaks.accel), fmt(peaks.left), fmt(peaks.right)),
                         color = p.textDim,
-                        fontSize = 18.sp,
+                        fontSize = Car.small,
                     )
-                    Text(stringResource(gSourceLabel(g.source)), color = p.accent, fontSize = 18.sp)
+                    Text(stringResource(gSourceLabel(g.source)), color = p.accent, fontSize = Car.small)
                 }
                 BigButton(stringResource(R.string.racing_reset), Icons.Filled.RestartAlt, p.surfaceHigh, p.text) {
                     GForce.resetPeaks()
@@ -130,13 +152,14 @@ fun RacingScreen() {
         // Engine values.
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (gauges.isEmpty()) {
-                Box(Modifier.fillMaxSize().clip(cardShape()).background(p.surface), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.racing_no_gauge), color = p.textDim, fontSize = Car.small, modifier = Modifier.padding(20.dp))
-                }
+                MessageCard(stringResource(R.string.racing_no_gauge), stringResource(R.string.racing_choose), Icons.Filled.Speed, Modifier.fillMaxSize(), onChooseGauges)
             }
             gauges.chunked(2).forEach { row ->
                 Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { (v, s) -> Gauge(v, s, remember(car, tick) { car.value(v, s) }, Modifier.weight(1f).fillMaxHeight()) }
+                    row.forEach { (v, s) ->
+                        val value = remember(car, tick) { car.value(v, s) }
+                        Gauge(v, value, if (value == null) missingReason(s) else null, Modifier.weight(1f).fillMaxHeight())
+                    }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
@@ -149,13 +172,15 @@ private fun fmt(x: Float) = String.format(Locale.getDefault(), "%.2f", x)
 @Composable
 private fun Gauge(
     v: CarValue,
-    source: ValueSource,
     value: Double?,
+    missing: Int?,
     modifier: Modifier,
 ) {
     val p = CarColors.palette
+    // Read at a glance while driving: 20 sp at least (Car.small); the source is in Settings › Racing, the reason of a
+    // missing value here instead.
     Column(modifier.clip(cardShape()).background(p.surface).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(v.label), color = p.textDim, fontSize = 18.sp, maxLines = 1)
+        Text(stringResource(v.label), color = p.textDim, fontSize = Car.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val text =
             when {
                 value == null -> "--"
@@ -164,13 +189,13 @@ private fun Gauge(
             }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(text, color = p.text, fontSize = 40.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(" " + v.unit, color = p.textDim, fontSize = 18.sp, maxLines = 1)
+            Text(" " + v.unit, color = p.textDim, fontSize = Car.small, maxLines = 1)
         }
         val f = ((value ?: 0.0) / v.max).toFloat().coerceIn(0f, 1f)
         Box(Modifier.fillMaxWidth().height(8.dp).clip(pillShape()).background(p.surfaceHigh)) {
             Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(pillShape()).background(if (f > 0.9f) p.record else p.accent))
         }
-        Text(stringResource(valueSourceLabel(source)), color = p.textDim, fontSize = 14.sp, maxLines = 1)
+        if (missing != null) Text(stringResource(missing), color = p.warning, fontSize = Car.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

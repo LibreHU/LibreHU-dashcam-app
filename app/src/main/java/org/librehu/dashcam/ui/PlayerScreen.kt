@@ -45,9 +45,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +77,7 @@ fun PlayerScreen(
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color.White, modifier = Modifier.size(32.dp))
             }
-            Text(file.name, color = Color.White, fontSize = Car.body, maxLines = 1)
+            Text(videoTitle(file), color = Color.White, fontSize = Car.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (file.extension == "avi") MjpegPlayer(file) else ExoVideo(file)
     }
@@ -87,6 +90,7 @@ private fun ExoVideo(file: File) {
     var playing by remember { mutableStateOf(true) }
     var position by remember { mutableLongStateOf(0L) }
     var length by remember { mutableLongStateOf(0L) }
+    var failed by remember { mutableStateOf(false) }
     DisposableEffect(file) {
         player.setMediaItem(MediaItem.fromUri(android.net.Uri.fromFile(file)))
         player.prepare()
@@ -95,6 +99,10 @@ private fun ExoVideo(file: File) {
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     playing = isPlaying
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    failed = true
                 }
             }
         player.addListener(l)
@@ -109,6 +117,10 @@ private fun ExoVideo(file: File) {
             length = player.duration.coerceAtLeast(0)
             delay(250)
         }
+    }
+    if (failed) {
+        Unreadable()
+        return
     }
     Column(Modifier.fillMaxSize()) {
         AndroidView(factory = { SurfaceView(it).also(player::setVideoSurfaceView) }, modifier = Modifier.weight(1f).fillMaxWidth())
@@ -127,7 +139,7 @@ private fun MjpegPlayer(file: File) {
     val reader = remember(file) { runCatching { MjpegAviReader(file) }.getOrNull() }
     DisposableEffect(reader) { onDispose { reader?.close() } }
     if (reader == null || reader.frameCount == 0) {
-        Text("—", color = Color.White, fontSize = Car.body, modifier = Modifier.padding(24.dp))
+        Unreadable()
         return
     }
     var index by remember { mutableIntStateOf(0) }
@@ -175,6 +187,14 @@ private fun MjpegPlayer(file: File) {
                 seekTo = f
             },
         )
+    }
+}
+
+/** A video that cannot be read: a clip cut by a power loss, a damaged card. Back stays in the header above. */
+@Composable
+private fun Unreadable() {
+    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(stringResource(R.string.video_unreadable), color = Color.White, fontSize = Car.body, textAlign = TextAlign.Center)
     }
 }
 
@@ -227,7 +247,12 @@ private fun Controls(
             Modifier.size(Car.target).clip(CircleShape).carFocus(CircleShape).clickable(role = Role.Button, onClick = onPlay),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
+            Icon(
+                if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
+                tint = Color.White,
+                modifier = Modifier.size(44.dp),
+            )
         }
         Slider(
             value = fraction.coerceIn(0f, 1f),

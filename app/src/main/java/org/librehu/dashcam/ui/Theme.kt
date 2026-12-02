@@ -33,7 +33,9 @@ data class CarPalette(
     val square: Boolean = false,
 ) {
     val record = Color(0xFFE53935)
-    val warning = Color(0xFFFFB74D)
+
+    /** Warning text and icons on [surface] / [background]: light orange reads on dark (9.5:1), dark orange on light (5:1). */
+    val warning = if (dark) Color(0xFFFFB74D) else Color(0xFFB45309)
     val ok = Color(0xFF81C995)
 
     companion object {

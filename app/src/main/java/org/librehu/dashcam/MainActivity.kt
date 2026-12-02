@@ -1,12 +1,9 @@
 package org.librehu.dashcam
 
-import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
@@ -40,7 +39,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.librehu.dashcam.ui.AddCameraPage
@@ -105,10 +107,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Settings(this).migrate()
-        val wanted =
-            mutableListOf(Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }.launch(wanted.toTypedArray())
+        // Permissions: asked from the Live screen, with the reason first (PermissionCard), not in bulk at start-up.
         theme = ThemeFollower(this)
         setContent { CarTheme { App() } }
     }
@@ -140,9 +139,9 @@ private fun App() {
         Rail(stack.first()) { stack = listOf(it) }
         Box(Modifier.fillMaxSize().padding(start = 8.dp, end = Car.gap, top = 12.dp, bottom = 12.dp)) {
             when (current) {
-                Route.Live -> LiveScreen()
+                Route.Live -> LiveScreen(onAddCamera = { stack = listOf(Route.Settings, Route.Cameras, Route.AddCamera) })
                 Route.Videos -> VideosScreen { push(Route.Player(it.path)) }
-                Route.Racing -> RacingScreen()
+                Route.Racing -> RacingScreen(onChooseGauges = { stack = listOf(Route.Settings, Route.RacingSettings) })
                 Route.Settings -> SettingsRoot(push)
                 Route.Cameras -> CamerasPage(push, back)
                 Route.AddCamera -> AddCameraPage(back) { stack = stack.dropLast(1) + Route.Camera(it) }
@@ -166,7 +165,7 @@ private fun Rail(
     val p = CarColors.palette
     val recording by DashcamService.state.collectAsState()
     Column(
-        Modifier.width(112.dp).fillMaxHeight().background(p.surface).padding(vertical = 12.dp),
+        Modifier.width(112.dp).fillMaxHeight().background(p.surface).padding(vertical = 12.dp).selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -192,21 +191,26 @@ private fun RailItem(
             .clip(cardShape())
             .background(if (selected) p.surfaceHigh else p.surface)
             .carFocus()
-            .clickable(role = Role.Tab, onClick = onClick)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
             Icon(icon, contentDescription = null, tint = if (selected) p.accent else p.textDim, modifier = Modifier.size(36.dp))
-            if (recording) Box(Modifier.align(Alignment.TopEnd)) { Dot(p.record, 12.dp) }
+            if (recording) {
+                val rec = stringResource(R.string.state_recording)
+                Box(Modifier.align(Alignment.TopEnd).semantics { contentDescription = rec }) { Dot(p.record, 12.dp) }
+            }
         }
         Spacer(Modifier.height(4.dp))
+        // Two lines allowed: long labels (some languages, larger font scale) wrap instead of being cut.
         Text(
             label,
             color = if (selected) p.text else p.textDim,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
     }

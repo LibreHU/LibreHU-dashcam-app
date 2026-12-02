@@ -18,11 +18,16 @@ recording, protected clips, text overlay, sound, racing dashboard. Français : [
   `org.librehu.dashcam.action.PROTECT`): current and previous segment of every camera move to `Protected/`.
 - **Start with the ignition** (LibreHU-service) or at start-up; after the ignition goes off: stop now, after 1 / 5 /
   15 min, or never. **Never stopped**: foreground service, watchdog alarm, root battery whitelist; QuickBoot whitelist
-  check on the stock ROM (« QuickBoot whitelist » zip v2). Toasts for what the user needs to know.
+  check on the stock ROM (« QuickBoot whitelist » zip v2). Toasts for what the user needs to know (alerts such as
+  storage almost full or a missing camera permission are always shown).
+- **Safe gestures**: **Stop** needs a second tap within 4 s (Protect comes first); deleting a video too, and a
+  protected video must be released first. While recording, a camera, storage or microphone change restarts the cameras
+  once, 1.5 s after the last choice. **Permissions** are asked from the Live screen with their reason, and open Android's
+  app settings once refused for good.
 - **Racing**: speed, up to 6 engine values from OBD-II and / or CAN, **G-force meter** (head unit or external
   accelerometer, or computed from speed and GPS heading) with trail, peaks and calibration.
 - Built-in player (Media3 for TS / MP4, own MJPEG AVI player with sound). Car UI following LibreHU Launcher's theme
-  (modern ≈ Android Auto), 76 dp targets, key focus, **20 languages**.
+  (modern ≈ Android Auto), 76 dp targets, key focus, TalkBack labels and states, **20 languages**.
 
 Videos: `Android/data/org.librehu.dashcam/files/DashCam/` on the chosen volume (internal, SD card or USB drive).
 

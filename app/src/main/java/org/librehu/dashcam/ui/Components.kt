@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +41,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,7 +87,12 @@ fun PageHeader(
                     .clickable(role = Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = p.text, modifier = Modifier.size(32.dp))
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(org.librehu.dashcam.R.string.back),
+                    tint = p.text,
+                    modifier = Modifier.size(32.dp),
+                )
             }
             Spacer(Modifier.width(8.dp))
         }
@@ -131,6 +140,35 @@ fun LinkRow(
     }
 }
 
+/** The same card as [LinkRow], for information only: no click, no focus stop for the steering wheel keys. */
+@Composable
+fun InfoRow(
+    title: String,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+) {
+    val p = CarColors.palette
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Car.target + 8.dp)
+            .padding(vertical = 4.dp)
+            .clip(cardShape())
+            .background(p.surface)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = p.text, modifier = Modifier.size(32.dp))
+            Spacer(Modifier.width(20.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = p.text, fontSize = Car.body)
+            if (!subtitle.isNullOrEmpty()) Text(subtitle, color = p.textDim, fontSize = Car.small)
+        }
+    }
+}
+
 @Composable
 fun SwitchRow(
     title: String,
@@ -148,7 +186,8 @@ fun SwitchRow(
             .clip(cardShape())
             .background(p.surface)
             .carFocus()
-            .clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) }
+            // toggleable, not clickable: the on / off state reaches TalkBack (the Switch below only draws it).
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -186,7 +225,7 @@ fun <T> ChoiceRow(
         Text(title, color = p.text, fontSize = Car.body)
         if (!subtitle.isNullOrEmpty()) Text(subtitle, color = p.textDim, fontSize = Car.small)
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 10.dp),
+            Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()).padding(top = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             options.forEach { (value, label) -> Pill(label, value == selected) { onSelect(value) } }
@@ -208,12 +247,12 @@ fun Pill(
             .clip(pillShape())
             .background(if (selected) p.accent else p.surfaceHigh)
             .carFocus(pillShape())
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .widthIn(min = minWidth)
             .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (selected) p.onAccent else p.text, fontSize = Car.body, maxLines = 1)
+        Text(label, color = if (selected) p.onAccent else p.text, fontSize = Car.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -240,7 +279,27 @@ fun BigButton(
     ) {
         Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(36.dp))
         Spacer(Modifier.width(12.dp))
-        Text(label, color = content, fontSize = Car.title, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(label, color = content, fontSize = Car.title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Message centred in a card, with an optional big action button below it (empty states, permission). */
+@Composable
+fun MessageCard(
+    text: String,
+    action: String? = null,
+    actionIcon: ImageVector? = null,
+    modifier: Modifier = Modifier,
+    onAction: () -> Unit = {},
+) {
+    val p = CarColors.palette
+    Column(
+        modifier.fillMaxWidth().clip(cardShape()).background(p.surface).padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+    ) {
+        Text(text, color = p.textDim, fontSize = Car.body, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (action != null && actionIcon != null) BigButton(action, actionIcon, p.accent, p.onAccent, onClick = onAction)
     }
 }
 
