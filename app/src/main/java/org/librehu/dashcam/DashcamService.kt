@@ -1,6 +1,7 @@
 package org.librehu.dashcam
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,10 +13,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.util.Log
 import android.view.Surface
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -78,6 +81,9 @@ class DashcamService :
     private val waiting = mutableSetOf<String>()
     private var previousStamp: String? = null
     private var screenReceiver: BroadcastReceiver? = null
+
+    /** Foreground service types in use, 0 = not in the foreground. */
+    private var fgType = 0
     private var wakeLock: PowerManager.WakeLock? = null
     private var overlay: OverlayConfig = OverlayConfig.DEFAULT
     private var gforceOn = false
@@ -158,7 +164,13 @@ class DashcamService :
         flags: Int,
         startId: Int,
     ): Int {
-        goForeground()
+        if (!goForeground()) {
+            // Android 14+ refused the foreground service (started while the app was in the background): ask the
+            // user to start the recording from the notification instead of crashing.
+            askToStart(this)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         when (intent?.action ?: ACTION_START) {
             ACTION_START -> startRecording()
             ACTION_STOP -> stopRecording(byUser = true)
@@ -171,8 +183,9 @@ class DashcamService :
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // Swiped away from the recent apps: keep recording.
-        if (settings.wanted) send(this, ACTION_START)
+        // Swiped away from the recent apps: keep recording. Android 14+ keeps the foreground service and refuses a
+        // new camera start from the background.
+        if (settings.wanted && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) send(this, ACTION_START)
         super.onTaskRemoved(rootIntent)
     }
 
@@ -187,9 +200,13 @@ class DashcamService :
         super.onDestroy()
     }
 
-    private fun goForeground() {
+    /**
+     * Shows the recording notification as a foreground service. Returns false when Android refuses the foreground
+     * service (Android 14+: camera, microphone and location need the app on screen or a tap on its notification).
+     */
+    private fun goForeground(): Boolean {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW))
+        createChannel(this)
         val open =
             PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val action = { a: String, code: Int ->
@@ -209,7 +226,26 @@ class DashcamService :
         var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         if (granted(Manifest.permission.RECORD_AUDIO)) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        ServiceCompat.startForeground(this, NOTIF_ID, n, type)
+        if (type == fgType) {
+            // Same types: only the text changes (a new startForeground would be checked again by Android 14+).
+            nm.notify(NOTIF_ID, n)
+            return true
+        }
+        for (t in listOf(type, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)) {
+            try {
+                ServiceCompat.startForeground(this, NOTIF_ID, n, t)
+                fgType = t
+                cancelAsk(this)
+                return true
+            } catch (e: SecurityException) {
+                Log.w(TAG, "foreground service type $t refused", e)
+            } catch (e: IllegalStateException) {
+                // ForegroundServiceStartNotAllowedException (Android 12+)
+                Log.w(TAG, "foreground service type $t refused", e)
+            }
+        }
+        if (fgType != 0) nm.notify(NOTIF_ID, n)
+        return fgType != 0
     }
 
     private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
@@ -270,6 +306,7 @@ class DashcamService :
         if (was) Notify.toast(this, R.string.toast_stopped)
         if (byUser || !settings.wanted) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            fgType = 0
             stopSelf()
         } else {
             goForeground()
@@ -429,8 +466,10 @@ class DashcamService :
     }
 
     companion object {
+        private const val TAG = "DashcamService"
         private const val CHANNEL = "dashcam"
         private const val NOTIF_ID = 1
+        private const val NOTIF_ASK_ID = 2
         const val ACTION_START = "org.librehu.dashcam.action.START"
         const val ACTION_STOP = "org.librehu.dashcam.action.STOP"
         const val ACTION_PROTECT = "org.librehu.dashcam.action.PROTECT"
@@ -455,6 +494,69 @@ class DashcamService :
             action: String,
         ) {
             ContextCompat.startForegroundService(context, Intent(context, DashcamService::class.java).setAction(action))
+        }
+
+        /**
+         * Starts the service from the background (start-up, watchdog alarm, ignition). Android 14+ (target 34+) refuses
+         * a camera / microphone foreground service started while the app is not on screen, and Android 15 refuses it
+         * from BOOT_COMPLETED: then the « Dashcam ready » notification asks the user to start it (a tap on a
+         * notification is allowed to start it). A service already running is in the foreground and takes the action
+         * directly. The head units (Android 9 and 10) start it directly.
+         */
+        fun startFromBackground(
+            context: Context,
+            action: String,
+        ) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || alive || onScreen()) {
+                try {
+                    send(context, action)
+                } catch (e: IllegalStateException) {
+                    // ForegroundServiceStartNotAllowedException (Android 12+): background start refused.
+                    Log.w(TAG, "background start refused", e)
+                    askToStart(context)
+                }
+            } else {
+                askToStart(context)
+            }
+        }
+
+        /** True when an activity of this app is on screen. */
+        private fun onScreen(): Boolean {
+            val info = ActivityManager.RunningAppProcessInfo()
+            ActivityManager.getMyMemoryState(info)
+            return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        }
+
+        private fun createChannel(context: Context) {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL, context.getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW),
+            )
+        }
+
+        /** « Dashcam ready » notification: a tap (or « Record ») starts the recording. */
+        fun askToStart(context: Context) {
+            createChannel(context)
+            val start =
+                PendingIntent.getForegroundService(
+                    context,
+                    3,
+                    Intent(context, DashcamService::class.java).setAction(ACTION_START),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            val n =
+                Notification.Builder(context, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_stat_rec)
+                    .setContentTitle(context.getString(R.string.notif_ready))
+                    .setContentIntent(start)
+                    .setAutoCancel(true)
+                    .addAction(Notification.Action.Builder(null, context.getString(R.string.record), start).build())
+                    .build()
+            runCatching { context.getSystemService(NotificationManager::class.java).notify(NOTIF_ASK_ID, n) }
+        }
+
+        /** Removes the « Dashcam ready » notification once recording runs. */
+        private fun cancelAsk(context: Context) {
+            context.getSystemService(NotificationManager::class.java).cancel(NOTIF_ASK_ID)
         }
 
         /** Shows camera [id] live in [surface] (null = stop showing it). */

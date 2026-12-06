@@ -15,7 +15,7 @@ class BootReceiver : BroadcastReceiver() {
         val s = Settings(context)
         s.migrate()
         val start = if (intent.action == Intent.ACTION_BOOT_COMPLETED) s.autoStart else s.wanted
-        if (start && s.cameras.any { it.enabled }) DashcamService.send(context, DashcamService.ACTION_START)
+        if (start && s.cameras.any { it.enabled }) DashcamService.startFromBackground(context, DashcamService.ACTION_START)
     }
 }
 
@@ -33,7 +33,7 @@ class AccReceiver : BroadcastReceiver() {
         val on = intent.getBooleanExtra("acc", false)
         val s = Settings(context)
         if (on) {
-            if (s.startOnAcc && s.cameras.any { it.enabled }) DashcamService.send(context, DashcamService.ACTION_ACC_ON)
+            if (s.startOnAcc && s.cameras.any { it.enabled }) DashcamService.startFromBackground(context, DashcamService.ACTION_ACC_ON)
         } else if (DashcamService.alive) {
             DashcamService.send(context, DashcamService.ACTION_ACC_OFF)
         }
@@ -61,7 +61,7 @@ class WatchdogReceiver : BroadcastReceiver() {
     ) {
         val s = Settings(context)
         if (!s.wanted) return
-        if (!DashcamService.alive || !DashcamService.state.value.recording) DashcamService.send(context, DashcamService.ACTION_START)
+        if (!DashcamService.alive || !DashcamService.state.value.recording) DashcamService.startFromBackground(context, DashcamService.ACTION_START)
         KeepAlive.scheduleWatchdog(context)
     }
 }
