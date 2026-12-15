@@ -134,19 +134,19 @@ fun RacingScreen(onChooseGauges: () -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth().clip(cardShape()).background(p.surface).padding(12.dp), contentAlignment = Alignment.Center) {
                 GMeter(g.lateral, g.longitudinal, g.valid)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.racing_peaks, fmt(peaks.braking), fmt(peaks.accel), fmt(peaks.left), fmt(peaks.right)),
-                        color = p.textDim,
-                        fontSize = Car.small,
-                    )
-                    Text(stringResource(gSourceLabel(g.source)), color = p.accent, fontSize = Car.small)
-                }
-                BigButton(stringResource(R.string.racing_reset), Icons.Filled.RestartAlt, p.surfaceHigh, p.text) {
-                    GForce.resetPeaks()
-                    maxSpeed = 0.0
-                }
+            // Peaks over the full width, the button below: side by side, the button took its whole width first and
+            // left the text a few letters a line.
+            Column(Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(R.string.racing_peaks, fmt(peaks.braking), fmt(peaks.accel), fmt(peaks.left), fmt(peaks.right)),
+                    color = p.textDim,
+                    fontSize = Car.small,
+                )
+                Text(stringResource(gSourceLabel(g.source)), color = p.accent, fontSize = Car.small)
+            }
+            BigButton(stringResource(R.string.racing_reset), Icons.Filled.RestartAlt, p.surfaceHigh, p.text, Modifier.fillMaxWidth()) {
+                GForce.resetPeaks()
+                maxSpeed = 0.0
             }
         }
         // Engine values.
@@ -195,7 +195,8 @@ private fun Gauge(
         Box(Modifier.fillMaxWidth().height(8.dp).clip(pillShape()).background(p.surfaceHigh)) {
             Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(pillShape()).background(if (f > 0.9f) p.record else p.accent))
         }
-        if (missing != null) Text(stringResource(missing), color = p.warning, fontSize = Car.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Two lines: the reason must be readable (« Aucune donnée de LibreHU-service » does not fit on one).
+        if (missing != null) Text(stringResource(missing), color = p.warning, fontSize = Car.small, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
