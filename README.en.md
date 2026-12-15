@@ -29,6 +29,19 @@ recording, protected clips, text overlay, sound, racing dashboard. Français : [
 - Built-in player (Media3 for TS / MP4, own MJPEG AVI player with sound). Car UI following LibreHU Launcher's theme
   (modern ≈ Android Auto), 76 dp targets, key focus, TalkBack labels and states, **20 languages**.
 
+Screenshots (1280 × 720, the head unit's display; French UI, no camera plugged in; taken by the screenshot CI of
+[LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app) on an Android 11 emulator). Every page:
+[site gallery](https://librehu.github.io/screenshots/dashcam.html).
+
+| | |
+|---|---|
+| ![Live](docs/screenshots/live.png) | ![Videos](docs/screenshots/videos.png) |
+| Live: preview, Record, loop length and free space | Videos: all or protected |
+| ![Racing](docs/screenshots/racing.png) | ![Settings](docs/screenshots/settings.png) |
+| Racing: speed, G-force meter, engine values (OBD-II / CAN) | Settings |
+| ![Text in the image](docs/screenshots/settings-overlay.png) | ![Recording and storage](docs/screenshots/settings-recording.png) |
+| Text in the image | Recording and storage |
+
 Videos: `Android/data/org.librehu.dashcam/files/DashCam/` on the chosen volume (internal, SD card or USB drive).
 
 Known limits (to check on a unit): USB 2.0 bandwidth and the SoC's number of H.264 encoders cap the cameras at once;
