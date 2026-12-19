@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LibreHU beta channel mark for adaptive icons: the 48 dp mark scaled 1.5x, centred on x 54 and y 70, inside the
+     66 dp safe zone of the 108 dp canvas. Beta branches only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.5"
+        android:scaleY="1.5"
+        android:translateX="18"
+        android:translateY="19">
+    <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M13,30h22a4,4 0,0 1,4 4v0a4,4 0,0 1,-4 4H13a4,4 0,0 1,-4 -4v0a4,4 0,0 1,4 -4z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M13.6,31.5V36.5M13.6,31.5H15.6A1.2,1.2 0,0 1,15.6 33.9H13.6M13.6,33.9H15.9A1.3,1.3 0,0 1,15.9 36.5H13.6M22.6,31.5H19.6V36.5H22.6M19.6,34H22M25,31.5H29M27,31.5V36.5M31,36.5L33,31.5L35,36.5M31.8,34.6H34.2"
+            android:strokeWidth="1.25"
+            android:strokeColor="#FF0D47A1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

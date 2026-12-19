@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">LibreHU Dashcam</string>
+    <string name="app_name" translatable="false">LibreHU Dashcam Beta</string>
     <string name="tab_live">Live</string>
     <string name="tab_videos">Videos</string>
     <string name="tab_racing">Racing</string>
