@@ -3,6 +3,21 @@
 Dashcam pour les autoradios LibreHU (Jancar UJC201 / Autochips AC8257, Android 9) : enregistrement en boucle de la
 route, séquences protégées, trace GPS. English: [README.en.md](README.en.md).
 
+## Captures
+
+Écrans en 1280 × 720 (l'écran de l'autoradio), interface en français, sans caméra branchée : pris par la CI de captures
+de [LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app) (émulateur Android 11). Toutes les pages :
+[galerie du site](https://librehu.github.io/screenshots/dashcam.html).
+
+| | |
+|---|---|
+| ![Direct](docs/screenshots/live.png) | ![Vidéos](docs/screenshots/videos.png) |
+| Direct : aperçu, Enregistrer, durée de la boucle et espace libre | Vidéos : toutes ou protégées |
+| ![Racing](docs/screenshots/racing.png) | ![Réglages](docs/screenshots/settings.png) |
+| Racing : vitesse, accéléromètre, valeurs moteur (OBD-II / CAN) | Réglages |
+| ![Texte dans l'image](docs/screenshots/settings-overlay.png) | ![Enregistrement et stockage](docs/screenshots/settings-recording.png) |
+| Texte dans l'image | Enregistrement et stockage |
+
 ## Ce qu'elle fait
 
 - **Plusieurs caméras en même temps**, autant que l'autoradio en supporte : l'utilisateur les ajoute dans
