@@ -16,9 +16,9 @@
     <string name="not_recording">Nu se înregistrează. Apasă Înregistrează.</string>
     <string name="notif_recording">Dashcam înregistrează</string>
     <string name="notif_ready">Dashcam pregătită</string>
-    <string name="error_no_camera">Adaugă o cameră în Setări › Camere</string>
+    <string name="error_no_camera">Adaugă o cameră în Meniu › Camere</string>
     <string name="error_permission">Este necesară permisiunea pentru cameră</string>
-    <string name="live_no_camera">Nicio cameră configurată. Adaugă una în Setări › Camere.</string>
+    <string name="live_no_camera">Nicio cameră configurată. Adaugă una în Meniu › Camere.</string>
     <string name="live_segment">Clip %1$02d:%2$02d · camere: %3$d</string>
     <string name="live_estimate">≈ %1$s de buclă · %2$s GB liberi</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Textul tău</string>
     <string name="overlay_address">Adresă în loc de coordonate</string>
     <string name="overlay_address_sub">Necesită internet; altfel coordonate</string>
-    <string name="overlay_racing_hint">Valorile și sursele se aleg în Setări › Racing.</string>
+    <string name="overlay_racing_hint">Valorile și sursele se aleg în Meniu › Setări Racing.</string>
     <string name="ov_time">Data și ora</string>
     <string name="ov_speed">Viteză</string>
     <string name="ov_position">Poziție GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Max. %1$d</string>
     <string name="racing_peaks">Frânare %1$s g · accel. %2$s g · stânga %3$s g · dreapta %4$s g</string>
     <string name="racing_reset">Resetează</string>
-    <string name="racing_no_gauge">Alege valorile motorului în Setări › Racing.</string>
+    <string name="racing_no_gauge">Alege valorile motorului în Meniu › Setări Racing.</string>
     <string name="value_rpm">Turație</string>
     <string name="value_coolant">Lichid de răcire</string>
     <string name="value_oil">Ulei</string>
@@ -239,4 +239,11 @@
         <item quantity="few">Înregistrare: %d camere</item>
         <item quantity="other">Înregistrare: %d de camere</item>
     </plurals>
+    <string name="videos_go_live">Deschide Live</string>
+    <string name="search_hint">Caută o setare sau un meniu</string>
+    <string name="search_clear">Golește</string>
+    <string name="search_empty">Nimic găsit</string>
+    <string name="menu">Meniu</string>
+    <string name="racing_settings">Setări Racing</string>
+    <string name="state_stopped">Nu înregistrează</string>
 </resources>

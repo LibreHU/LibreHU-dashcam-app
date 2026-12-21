@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,7 +70,11 @@ private sealed interface Filter {
  * saying so; a protected video must be released first).
  */
 @Composable
-fun VideosScreen(onPlay: (File) -> Unit) {
+fun VideosScreen(
+    onBack: (() -> Unit)?,
+    onGoLive: () -> Unit,
+    onPlay: (File) -> Unit,
+) {
     val context = LocalContext.current
     val p = CarColors.palette
     val store = remember { SegmentStore(context, Settings(context).volume) }
@@ -98,7 +103,7 @@ fun VideosScreen(onPlay: (File) -> Unit) {
             }
         }
     Column(Modifier.fillMaxSize()) {
-        PageHeader(stringResource(R.string.tab_videos), null)
+        PageHeader(stringResource(R.string.tab_videos), onBack)
         Text(
             stringResource(R.string.videos_summary, all.size, all.count { it.protected }, gigabytes(free)),
             color = p.textDim,
@@ -113,9 +118,8 @@ fun VideosScreen(onPlay: (File) -> Unit) {
             cameras.forEach { key -> Pill(key, filter == Filter.Camera(key)) { filter = Filter.Camera(key) } }
         }
         if (shown.isEmpty()) {
-            Box(Modifier.fillMaxSize().clip(cardShape()).background(p.surface), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.no_videos), color = p.textDim, fontSize = Car.body)
-            }
+            // Empty: the action that fills it (checklist n° 12), not only a sentence.
+            MessageCard(stringResource(R.string.no_videos), stringResource(R.string.videos_go_live), Icons.Filled.Videocam, Modifier.fillMaxSize(), onGoLive)
             return@Column
         }
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -202,13 +206,13 @@ private fun ConfirmAction(
         Modifier
             .heightIn(min = Car.target)
             .clip(pillShape())
-            .background(p.record)
+            .background(p.recordButton)
             .carFocus(pillShape())
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = androidx.compose.ui.graphics.Color.White, fontSize = Car.small, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(label, color = p.onRecordButton, fontSize = Car.small, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 

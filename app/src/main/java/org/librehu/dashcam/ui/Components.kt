@@ -3,7 +3,6 @@ package org.librehu.dashcam.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -25,10 +23,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -58,9 +62,16 @@ object Car {
     val title = 28.sp
 }
 
-fun cardShape(): Shape = if (CarColors.palette.square) RoundedCornerShape(0.dp) else RoundedCornerShape(16.dp)
+/** Rounded block of Material 3 Expressive (24 dp, as LibreHU-service's rows). */
+fun cardShape(): Shape = CARD
 
-fun pillShape(): Shape = if (CarColors.palette.square) RoundedCornerShape(0.dp) else RoundedCornerShape(38.dp)
+/** Fully rounded (buttons, chips, bars). */
+fun pillShape(): Shape = CircleShape
+
+private val CARD = RoundedCornerShape(24.dp)
+
+/** Rows of a page: 88 dp at least (76 dp target + margin), as LibreHU-service. */
+private val ROW = 88.dp
 
 /** Visible focus for the steering wheel / panel keys: an accent ring around the focused control. */
 @Composable
@@ -96,8 +107,26 @@ fun PageHeader(
             }
             Spacer(Modifier.width(8.dp))
         }
-        Text(title, color = p.text, fontSize = Car.title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Page title as LibreHU-service's pages (headline), two lines rather than cut.
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** « Menu »: from a full screen page (Live, Racing) back to the menu with the search and the categories. */
+@Composable
+fun MenuButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val p = CarColors.palette
+    BigButton(
+        androidx.compose.ui.res.stringResource(org.librehu.dashcam.R.string.menu),
+        Icons.Filled.Menu,
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier,
+        onClick,
+    )
 }
 
 @Composable
@@ -119,23 +148,20 @@ fun LinkRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = Car.target + 8.dp)
             .padding(vertical = 4.dp)
+            .heightIn(min = ROW)
             .clip(cardShape())
             .background(p.surface)
             .carFocus()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
             Spacer(Modifier.width(20.dp))
         }
-        Column(Modifier.weight(1f)) {
-            Text(title, color = p.text, fontSize = Car.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!subtitle.isNullOrEmpty()) Text(subtitle, color = p.textDim, fontSize = Car.small, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        RowTexts(title, subtitle)
         if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = p.textDim, modifier = Modifier.size(32.dp))
     }
 }
@@ -151,21 +177,18 @@ fun InfoRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = Car.target + 8.dp)
             .padding(vertical = 4.dp)
+            .heightIn(min = ROW)
             .clip(cardShape())
             .background(p.surface)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = p.text, modifier = Modifier.size(32.dp))
             Spacer(Modifier.width(20.dp))
         }
-        Column(Modifier.weight(1f)) {
-            Text(title, color = p.text, fontSize = Car.body)
-            if (!subtitle.isNullOrEmpty()) Text(subtitle, color = p.textDim, fontSize = Car.small)
-        }
+        RowTexts(title, subtitle)
     }
 }
 
@@ -181,30 +204,51 @@ fun SwitchRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = Car.target + 8.dp)
             .padding(vertical = 4.dp)
+            .heightIn(min = ROW)
             .clip(cardShape())
             .background(p.surface)
             .carFocus()
             // toggleable, not clickable: the on / off state reaches TalkBack (the Switch below only draws it).
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = if (enabled) p.text else p.textDim, fontSize = Car.body)
-            if (!subtitle.isNullOrEmpty()) Text(subtitle, color = p.textDim, fontSize = Car.small)
-        }
+        RowTexts(title, subtitle, enabled)
+        Spacer(Modifier.width(16.dp))
         Switch(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.onAccent),
         )
     }
 }
 
-/** A title and a row of choices (pills): the chosen one filled with the accent. */
+/** Title (24 sp, medium, two lines at most) and supporting text (22 sp, whole: never cut with « … »). */
+@Composable
+private fun RowScope.RowTexts(
+    title: String,
+    subtitle: String?,
+    enabled: Boolean = true,
+) {
+    val p = CarColors.palette
+    Column(Modifier.weight(1f)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            color = if (enabled) p.text else p.textDim,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (!subtitle.isNullOrEmpty()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = p.textDim)
+    }
+}
+
+/**
+ * A title and one choice among a few: a connected button group (Material 3 Expressive), separate buttons over
+ * several lines when it does not fit (before: a row that scrolled sideways and hid the last choices).
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> ChoiceRow(
     title: String,
@@ -220,15 +264,33 @@ fun <T> ChoiceRow(
             .padding(vertical = 4.dp)
             .clip(cardShape())
             .background(p.surface)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 24.dp, vertical = 14.dp),
     ) {
-        Text(title, color = p.text, fontSize = Car.body)
-        if (!subtitle.isNullOrEmpty()) Text(subtitle, color = p.textDim, fontSize = Car.small)
-        Row(
-            Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()).padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            options.forEach { (value, label) -> Pill(label, value == selected) { onSelect(value) } }
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = p.text)
+        if (!subtitle.isNullOrEmpty()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = p.textDim)
+        FitGroup(options.size, Modifier.fillMaxWidth().padding(top = 12.dp).selectableGroup()) { i, connected ->
+            val (value, label) = options[i]
+            val on = value == selected
+            val shapes = if (connected) connectedShapes(i, options.size) else connectedShapes(0, 1)
+            ToggleButton(
+                checked = on,
+                onCheckedChange = { onSelect(value) },
+                modifier =
+                    Modifier
+                        // 76 dp both ways: a short label (« 15 », « 1 Go ») made a button narrower than a target.
+                        .heightIn(min = Car.target)
+                        .widthIn(min = Car.target)
+                        .carFocus(shapes.shape)
+                        .semantics { role = Role.RadioButton },
+                shapes = shapes,
+                colors = choiceColors(),
+            ) {
+                if (on) {
+                    Icon(Icons.Filled.Check, null, Modifier.size(24.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

@@ -16,9 +16,9 @@
     <string name="not_recording">Chưa ghi. Hãy nhấn Ghi.</string>
     <string name="notif_recording">Camera hành trình đang ghi</string>
     <string name="notif_ready">Camera hành trình sẵn sàng</string>
-    <string name="error_no_camera">Hãy thêm camera trong Cài đặt › Camera</string>
+    <string name="error_no_camera">Hãy thêm camera trong Menu › Camera</string>
     <string name="error_permission">Cần quyền truy cập camera</string>
-    <string name="live_no_camera">Chưa có camera nào. Hãy thêm trong Cài đặt › Camera.</string>
+    <string name="live_no_camera">Chưa có camera nào. Hãy thêm trong Menu › Camera.</string>
     <string name="live_segment">Đoạn %1$02d:%2$02d · camera: %3$d</string>
     <string name="live_estimate">≈ %1$s ghi vòng · còn trống %2$s GB</string>
     <string name="duration_hm">%1$d giờ %2$02d phút</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Chữ của bạn</string>
     <string name="overlay_address">Địa chỉ thay cho tọa độ</string>
     <string name="overlay_address_sub">Cần internet; nếu không thì hiện tọa độ</string>
-    <string name="overlay_racing_hint">Hãy chọn giá trị và nguồn trong Cài đặt › Racing.</string>
+    <string name="overlay_racing_hint">Hãy chọn giá trị và nguồn trong Menu › Cài đặt Racing.</string>
     <string name="ov_time">Ngày và giờ</string>
     <string name="ov_speed">Tốc độ</string>
     <string name="ov_position">Vị trí GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Tối đa %1$d</string>
     <string name="racing_peaks">Phanh %1$s g · tăng tốc %2$s g · trái %3$s g · phải %4$s g</string>
     <string name="racing_reset">Đặt lại</string>
-    <string name="racing_no_gauge">Hãy chọn thông số động cơ trong Cài đặt › Racing.</string>
+    <string name="racing_no_gauge">Hãy chọn thông số động cơ trong Menu › Cài đặt Racing.</string>
     <string name="value_rpm">Vòng tua</string>
     <string name="value_coolant">Nước làm mát</string>
     <string name="value_oil">Dầu</string>
@@ -229,4 +229,11 @@
     <plurals name="toast_started">
         <item quantity="other">Đang ghi: %d camera</item>
     </plurals>
+    <string name="videos_go_live">Mở Trực tiếp</string>
+    <string name="search_hint">Tìm cài đặt hoặc menu</string>
+    <string name="search_clear">Xóa</string>
+    <string name="search_empty">Không tìm thấy gì</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Cài đặt Racing</string>
+    <string name="state_stopped">Không ghi</string>
 </resources>

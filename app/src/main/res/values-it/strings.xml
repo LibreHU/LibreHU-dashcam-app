@@ -16,9 +16,9 @@
     <string name="not_recording">Registrazione non attiva. Tocca Registra.</string>
     <string name="notif_recording">Dashcam in registrazione</string>
     <string name="notif_ready">Dashcam pronta</string>
-    <string name="error_no_camera">Aggiungi una telecamera in Impostazioni › Telecamere</string>
+    <string name="error_no_camera">Aggiungi una telecamera in Menu › Telecamere</string>
     <string name="error_permission">Serve l\'autorizzazione Fotocamera</string>
-    <string name="live_no_camera">Nessuna telecamera configurata. Aggiungine una in Impostazioni › Telecamere.</string>
+    <string name="live_no_camera">Nessuna telecamera configurata. Aggiungine una in Menu › Telecamere.</string>
     <string name="live_segment">Clip %1$02d:%2$02d · telecamere: %3$d</string>
     <string name="live_estimate">≈ %1$s di loop · %2$s GB liberi</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Il tuo testo</string>
     <string name="overlay_address">Indirizzo al posto delle coordinate</string>
     <string name="overlay_address_sub">Serve internet; altrimenti coordinate</string>
-    <string name="overlay_racing_hint">Valori e fonti si scelgono in Impostazioni › Racing.</string>
+    <string name="overlay_racing_hint">Valori e fonti si scelgono in Menu › Impostazioni Racing.</string>
     <string name="ov_time">Data e ora</string>
     <string name="ov_speed">Velocità</string>
     <string name="ov_position">Posizione GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Max %1$d</string>
     <string name="racing_peaks">Frenata %1$s g · accel. %2$s g · sin. %3$s g · des. %4$s g</string>
     <string name="racing_reset">Azzera</string>
-    <string name="racing_no_gauge">Scegli i valori del motore in Impostazioni › Racing.</string>
+    <string name="racing_no_gauge">Scegli i valori del motore in Menu › Impostazioni Racing.</string>
     <string name="value_rpm">Giri</string>
     <string name="value_coolant">Liquido refrigerante</string>
     <string name="value_oil">Olio</string>
@@ -234,4 +234,11 @@
         <item quantity="one">Registrazione: %d telecamera</item>
         <item quantity="other">Registrazione: %d telecamere</item>
     </plurals>
+    <string name="videos_go_live">Apri la diretta</string>
+    <string name="search_hint">Cerca un\'impostazione o un menu</string>
+    <string name="search_clear">Cancella</string>
+    <string name="search_empty">Nessun risultato</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Impostazioni Racing</string>
+    <string name="state_stopped">Non registra</string>
 </resources>

@@ -16,9 +16,9 @@
     <string name="not_recording">Geen opname. Tik op Opnemen.</string>
     <string name="notif_recording">Dashcam neemt op</string>
     <string name="notif_ready">Dashcam gereed</string>
-    <string name="error_no_camera">Voeg een camera toe in Instellingen › Camera\'s</string>
+    <string name="error_no_camera">Voeg een camera toe in Menu › Camera\'s</string>
     <string name="error_permission">De cameratoestemming is nodig</string>
-    <string name="live_no_camera">Nog geen camera ingesteld. Voeg er een toe in Instellingen › Camera\'s.</string>
+    <string name="live_no_camera">Nog geen camera ingesteld. Voeg er een toe in Menu › Camera\'s.</string>
     <string name="live_segment">Clip %1$02d:%2$02d · camera\'s: %3$d</string>
     <string name="live_estimate">≈ %1$s lus · %2$s GB vrij</string>
     <string name="duration_hm">%1$d u %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Je eigen tekst</string>
     <string name="overlay_address">Adres in plaats van coördinaten</string>
     <string name="overlay_address_sub">Internet nodig; anders coördinaten</string>
-    <string name="overlay_racing_hint">Waarden en bronnen kies je in Instellingen › Racing.</string>
+    <string name="overlay_racing_hint">Waarden en bronnen kies je in Menu › Racing-instellingen.</string>
     <string name="ov_time">Datum en tijd</string>
     <string name="ov_speed">Snelheid</string>
     <string name="ov_position">GPS-positie</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Max %1$d</string>
     <string name="racing_peaks">Remmen %1$s g · accel. %2$s g · links %3$s g · rechts %4$s g</string>
     <string name="racing_reset">Resetten</string>
-    <string name="racing_no_gauge">Kies motorwaarden in Instellingen › Racing.</string>
+    <string name="racing_no_gauge">Kies motorwaarden in Menu › Racing-instellingen.</string>
     <string name="value_rpm">Toerental</string>
     <string name="value_coolant">Koelvloeistof</string>
     <string name="value_oil">Olie</string>
@@ -234,4 +234,11 @@
         <item quantity="one">Opname: %d camera</item>
         <item quantity="other">Opname: %d camera\'s</item>
     </plurals>
+    <string name="videos_go_live">Live openen</string>
+    <string name="search_hint">Instelling of menu zoeken</string>
+    <string name="search_clear">Wissen</string>
+    <string name="search_empty">Niets gevonden</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Racing-instellingen</string>
+    <string name="state_stopped">Neemt niet op</string>
 </resources>

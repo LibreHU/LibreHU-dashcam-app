@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -128,6 +129,7 @@ private fun ExoVideo(file: File) {
             playing = playing,
             fraction = if (length > 0) position.toFloat() / length else 0f,
             seconds = position / 1000,
+            total = length / 1000,
             onPlay = { if (player.isPlaying) player.pause() else player.play() },
             onSeek = { f -> if (length > 0) player.seekTo((f * length).toLong()) },
         )
@@ -178,6 +180,7 @@ private fun MjpegPlayer(file: File) {
             playing = playing,
             fraction = index / (reader.frameCount - 1).coerceAtLeast(1).toFloat(),
             seconds = (index / reader.fps).toLong(),
+            total = (reader.frameCount / reader.fps).toLong(),
             onPlay = {
                 if (!playing && index >= reader.frameCount - 1) index = 0
                 playing = !playing
@@ -238,6 +241,7 @@ private fun Controls(
     playing: Boolean,
     fraction: Float,
     seconds: Long,
+    total: Long,
     onPlay: () -> Unit,
     onSeek: (Float) -> Unit,
 ) {
@@ -258,8 +262,14 @@ private fun Controls(
             value = fraction.coerceIn(0f, 1f),
             onValueChange = onSeek,
             colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent),
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            // 76 dp tall: a target for a finger in a moving car (the track alone is a few dp).
+            modifier = Modifier.weight(1f).heightIn(min = Car.target).carFocus(pillShape()).padding(horizontal = 12.dp),
         )
-        Text(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60), color = Color.White, fontSize = Car.body)
+        // Position and length: « 01:23 / 03:00 ».
+        Text(
+            String.format(Locale.ROOT, "%02d:%02d / %02d:%02d", seconds / 60, seconds % 60, total / 60, total % 60),
+            color = Color.White,
+            fontSize = Car.body,
+        )
     }
 }

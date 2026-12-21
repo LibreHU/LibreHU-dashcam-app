@@ -16,9 +16,9 @@
     <string name="not_recording">Sin grabar. Pulsa Grabar.</string>
     <string name="notif_recording">Dashcam grabando</string>
     <string name="notif_ready">Dashcam lista</string>
-    <string name="error_no_camera">Añade una cámara en Ajustes › Cámaras</string>
+    <string name="error_no_camera">Añade una cámara en Menú › Cámaras</string>
     <string name="error_permission">Se necesita el permiso de cámara</string>
-    <string name="live_no_camera">No hay ninguna cámara configurada. Añade una en Ajustes › Cámaras.</string>
+    <string name="live_no_camera">No hay ninguna cámara configurada. Añade una en Menú › Cámaras.</string>
     <string name="live_segment">Clip %1$02d:%2$02d · cámaras: %3$d</string>
     <string name="live_estimate">≈ %1$s de bucle · %2$s GB libres</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Tu texto</string>
     <string name="overlay_address">Dirección en lugar de coordenadas</string>
     <string name="overlay_address_sub">Necesita internet; si no, coordenadas</string>
-    <string name="overlay_racing_hint">Los valores y las fuentes se eligen en Ajustes › Racing.</string>
+    <string name="overlay_racing_hint">Los valores y las fuentes se eligen en Menú › Ajustes de Racing.</string>
     <string name="ov_time">Fecha y hora</string>
     <string name="ov_speed">Velocidad</string>
     <string name="ov_position">Posición GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Máx. %1$d</string>
     <string name="racing_peaks">Frenada %1$s g · acel. %2$s g · izq. %3$s g · der. %4$s g</string>
     <string name="racing_reset">Reiniciar</string>
-    <string name="racing_no_gauge">Elige los valores del motor en Ajustes › Racing.</string>
+    <string name="racing_no_gauge">Elige los valores del motor en Menú › Ajustes de Racing.</string>
     <string name="value_rpm">Régimen</string>
     <string name="value_coolant">Refrigerante</string>
     <string name="value_oil">Aceite</string>
@@ -234,4 +234,11 @@
         <item quantity="one">Grabando: %d cámara</item>
         <item quantity="other">Grabando: %d cámaras</item>
     </plurals>
+    <string name="videos_go_live">Abrir Directo</string>
+    <string name="search_hint">Buscar un ajuste o un menú</string>
+    <string name="search_clear">Borrar</string>
+    <string name="search_empty">No se ha encontrado nada</string>
+    <string name="menu">Menú</string>
+    <string name="racing_settings">Ajustes de Racing</string>
+    <string name="state_stopped">Sin grabar</string>
 </resources>

@@ -16,9 +16,9 @@
     <string name="not_recording">ჩაწერა არ მიმდინარეობს. დააჭირეთ ჩაწერას.</string>
     <string name="notif_recording">ვიდეორეგისტრატორი იწერს</string>
     <string name="notif_ready">ვიდეორეგისტრატორი მზადაა</string>
-    <string name="error_no_camera">დაამატეთ კამერა: პარამეტრები › კამერები</string>
+    <string name="error_no_camera">დაამატეთ კამერა: მენიუ › კამერები</string>
     <string name="error_permission">საჭიროა კამერის ნებართვა</string>
-    <string name="live_no_camera">კამერა ჯერ არ არის. დაამატეთ: პარამეტრები › კამერები.</string>
+    <string name="live_no_camera">კამერა ჯერ არ არის. დაამატეთ: მენიუ › კამერები.</string>
     <string name="live_segment">კლიპი %1$02d:%2$02d · კამერები: %3$d</string>
     <string name="live_estimate">≈ %1$s ციკლი · თავისუფალია %2$s GB</string>
     <string name="duration_hm">%1$d სთ %2$02d წთ</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">თქვენი ტექსტი</string>
     <string name="overlay_address">მისამართი კოორდინატების ნაცვლად</string>
     <string name="overlay_address_sub">საჭიროა ინტერნეტი; სხვა შემთხვევაში კოორდინატები</string>
-    <string name="overlay_racing_hint">მნიშვნელობები და წყაროები აირჩიეთ: პარამეტრები › რეისინგი.</string>
+    <string name="overlay_racing_hint">მნიშვნელობები და წყაროები აირჩიეთ: მენიუ › Racing-ის პარამეტრები.</string>
     <string name="ov_time">თარიღი და დრო</string>
     <string name="ov_speed">სიჩქარე</string>
     <string name="ov_position">GPS მდებარეობა</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">მაქს. %1$d</string>
     <string name="racing_peaks">დამუხრ. %1$s g · აჩქარ. %2$s g · მარცხ. %3$s g · მარჯვ. %4$s g</string>
     <string name="racing_reset">განულება</string>
-    <string name="racing_no_gauge">აირჩიეთ ძრავის მონაცემები: პარამეტრები › რეისინგი.</string>
+    <string name="racing_no_gauge">აირჩიეთ ძრავის მონაცემები: მენიუ › Racing-ის პარამეტრები.</string>
     <string name="value_rpm">ბრუნები</string>
     <string name="value_coolant">გამაგრილებელი</string>
     <string name="value_oil">ზეთი</string>
@@ -234,4 +234,11 @@
         <item quantity="one">ჩაწერა: %d კამერა</item>
         <item quantity="other">ჩაწერა: %d კამერა</item>
     </plurals>
+    <string name="videos_go_live">პირდაპირის გახსნა</string>
+    <string name="search_hint">პარამეტრის ან მენიუს ძიება</string>
+    <string name="search_clear">გასუფთავება</string>
+    <string name="search_empty">ვერაფერი მოიძებნა</string>
+    <string name="menu">მენიუ</string>
+    <string name="racing_settings">Racing-ის პარამეტრები</string>
+    <string name="state_stopped">არ იწერს</string>
 </resources>

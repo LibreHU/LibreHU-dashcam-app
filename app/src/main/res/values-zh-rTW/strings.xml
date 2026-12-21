@@ -16,9 +16,9 @@
     <string name="not_recording">未在錄影。請按錄影。</string>
     <string name="notif_recording">行車記錄器正在錄影</string>
     <string name="notif_ready">行車記錄器已就緒</string>
-    <string name="error_no_camera">請在 設定 › 攝影機 中新增攝影機</string>
+    <string name="error_no_camera">請在 選單 › 攝影機 中新增攝影機</string>
     <string name="error_permission">需要相機權限</string>
-    <string name="live_no_camera">尚未設定攝影機。請在 設定 › 攝影機 中新增。</string>
+    <string name="live_no_camera">尚未選單攝影機。請在 選單 › 攝影機 中新增。</string>
     <string name="live_segment">片段 %1$02d:%2$02d · 攝影機：%3$d</string>
     <string name="live_estimate">≈ 循環 %1$s · 可用 %2$s GB</string>
     <string name="duration_hm">%1$d 小時 %2$02d 分鐘</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">自訂文字</string>
     <string name="overlay_address">顯示地址而非座標</string>
     <string name="overlay_address_sub">需要連網；否則顯示座標</string>
-    <string name="overlay_racing_hint">數值和來源在 設定 › 賽道 中選擇。</string>
+    <string name="overlay_racing_hint">數值和來源在 選單 › Racing 設定 中選擇。</string>
     <string name="ov_time">日期和時間</string>
     <string name="ov_speed">速度</string>
     <string name="ov_position">GPS 位置</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">最高 %1$d</string>
     <string name="racing_peaks">煞車 %1$s g · 加速 %2$s g · 左 %3$s g · 右 %4$s g</string>
     <string name="racing_reset">重設</string>
-    <string name="racing_no_gauge">請在 設定 › 賽道 中選擇引擎資料。</string>
+    <string name="racing_no_gauge">請在 選單 › Racing 設定 中選擇引擎資料。</string>
     <string name="value_rpm">轉速</string>
     <string name="value_coolant">冷卻液</string>
     <string name="value_oil">機油</string>
@@ -229,4 +229,11 @@
     <plurals name="toast_started">
         <item quantity="other">正在錄影：%d 個攝影機</item>
     </plurals>
+    <string name="videos_go_live">開啟即時畫面</string>
+    <string name="search_hint">搜尋設定或選單</string>
+    <string name="search_clear">清除</string>
+    <string name="search_empty">找不到任何結果</string>
+    <string name="menu">選單</string>
+    <string name="racing_settings">Racing 設定</string>
+    <string name="state_stopped">未錄影</string>
 </resources>

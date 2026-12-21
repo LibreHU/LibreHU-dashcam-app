@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -125,30 +127,14 @@ private fun Page(
 }
 
 @Composable
-fun SettingsRoot(push: (Route) -> Unit) {
-    val context = LocalContext.current
-    val s = remember { Settings(context) }
-    val cams = remember { s.cameras }
-    Page(stringResource(R.string.tab_settings), null) {
-        LinkRow(stringResource(R.string.set_cameras), pluralCameras(cams.size), Icons.Filled.Videocam) { push(Route.Cameras) }
-        LinkRow(stringResource(R.string.set_overlay), stringResource(R.string.set_overlay_sub), Icons.Filled.TextFields) { push(Route.Overlay) }
-        LinkRow(stringResource(R.string.set_recording), stringResource(R.string.set_recording_sub), Icons.Filled.SdStorage) { push(Route.Recording) }
-        LinkRow(stringResource(R.string.set_sound), stringResource(R.string.set_sound_sub), Icons.Filled.Mic) { push(Route.Sound) }
-        LinkRow(stringResource(R.string.set_startup), stringResource(R.string.set_startup_sub), Icons.Filled.PowerSettingsNew) { push(Route.Startup) }
-        LinkRow(stringResource(R.string.set_racing), stringResource(R.string.set_racing_sub), Icons.Filled.Speed) { push(Route.RacingSettings) }
-        InfoRow(stringResource(R.string.about), "LibreHU Dashcam ${BuildConfig.VERSION_NAME}\n" + stringResource(R.string.about_text), Icons.Filled.Info)
-    }
-}
-
-@Composable
-private fun pluralCameras(n: Int): String = LocalContext.current.resources.getQuantityString(R.plurals.cameras_set, n, n)
+internal fun pluralCameras(n: Int): String = LocalContext.current.resources.getQuantityString(R.plurals.cameras_set, n, n)
 
 // --- Cameras ---
 
 @Composable
 fun CamerasPage(
     push: (Route) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
@@ -250,6 +236,13 @@ fun CameraPage(
     val s = remember { Settings(context) }
     var c by remember { mutableStateOf(s.camera(id)) }
     var armed by remember { mutableStateOf(false) }
+    // « Remove » needs a second tap within 4 s, then disarms by itself (as Stop and the video delete).
+    LaunchedEffect(armed) {
+        if (armed) {
+            delay(4000)
+            armed = false
+        }
+    }
     val cam = c ?: return Page(stringResource(R.string.set_cameras), onBack) {}
     val save: (CameraConfig) -> Unit = {
         c = it
@@ -295,7 +288,7 @@ fun CameraPage(
             stringResource(if (armed) R.string.camera_delete_confirm else R.string.camera_delete),
             null,
             null,
-            if (armed) CarColors.palette.record else CarColors.palette.text,
+            if (armed) CarColors.palette.warning else CarColors.palette.text,
             chevron = false,
         ) {
             if (armed) {
@@ -334,7 +327,7 @@ private fun NameField(
 // --- Overlay ---
 
 @Composable
-fun OverlayPage(onBack: () -> Unit) {
+fun OverlayPage(onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
     var o by remember { mutableStateOf(s.overlay) }
@@ -387,6 +380,7 @@ fun OverlayPage(onBack: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Swatches(
     selected: Int,
@@ -395,7 +389,7 @@ private fun Swatches(
     val p = CarColors.palette
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(cardShape()).background(p.surface).padding(horizontal = 20.dp, vertical = 12.dp)) {
         Text(stringResource(R.string.overlay_color), color = p.text, fontSize = Car.body)
-        Row(Modifier.padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(Modifier.padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OVERLAY_COLORS.forEachIndexed { i, c ->
                 val name = OVERLAY_COLOR_NAMES.getOrNull(i)?.let { stringResource(it) } ?: ""
                 Box(
@@ -450,7 +444,7 @@ fun anchorLabel(a: Anchor): Int =
 // --- Recording and storage ---
 
 @Composable
-fun RecordingPage(onBack: () -> Unit) {
+fun RecordingPage(onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
     var minutes by remember { mutableIntStateOf(s.segmentMinutes) }
@@ -503,7 +497,7 @@ fun RecordingPage(onBack: () -> Unit) {
 // --- Sound ---
 
 @Composable
-fun SoundPage(onBack: () -> Unit) {
+fun SoundPage(onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
     var mic by remember { mutableStateOf(s.mic) }
@@ -552,9 +546,9 @@ fun SoundPage(onBack: () -> Unit) {
         if (!micAllowed && mic != MicChoice.OFF) {
             LinkRow(stringResource(R.string.mic_no_permission), stringResource(R.string.perm_allow), Icons.Filled.MicOff, CarColors.palette.warning) { askMic() }
         }
-        Text(
+        if (micAllowed || mic == MicChoice.OFF) Text(
             when {
-                !micAllowed -> stringResource(R.string.mic_no_permission)
+                !micAllowed -> stringResource(R.string.mic_idle)
                 error != null -> stringResource(R.string.mic_error, error ?: "")
                 inUse != null -> stringResource(R.string.mic_in_use, inUse ?: "")
                 else -> stringResource(R.string.mic_idle)
@@ -569,7 +563,7 @@ fun SoundPage(onBack: () -> Unit) {
 // --- Start-up and background ---
 
 @Composable
-fun StartupPage(onBack: () -> Unit) {
+fun StartupPage(onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
     var boot by remember { mutableStateOf(s.autoStart) }
@@ -623,7 +617,7 @@ fun StartupPage(onBack: () -> Unit) {
 // --- Racing ---
 
 @Composable
-fun RacingSettingsPage(onBack: () -> Unit) {
+fun RacingSettingsPage(onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val s = remember { Settings(context) }
     var speed by remember { mutableStateOf(s.racingSpeed) }

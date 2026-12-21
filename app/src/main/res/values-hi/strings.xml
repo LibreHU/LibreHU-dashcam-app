@@ -16,9 +16,9 @@
     <string name="not_recording">रिकॉर्डिंग नहीं हो रही। रिकॉर्ड करें दबाएँ।</string>
     <string name="notif_recording">डैशकैम रिकॉर्ड कर रहा है</string>
     <string name="notif_ready">डैशकैम तैयार है</string>
-    <string name="error_no_camera">सेटिंग › कैमरे में कैमरा जोड़ें</string>
+    <string name="error_no_camera">मेनू › कैमरे में कैमरा जोड़ें</string>
     <string name="error_permission">कैमरा अनुमति ज़रूरी है</string>
-    <string name="live_no_camera">अभी कोई कैमरा सेट नहीं है। सेटिंग › कैमरे में जोड़ें।</string>
+    <string name="live_no_camera">अभी कोई कैमरा सेट नहीं है। मेनू › कैमरे में जोड़ें।</string>
     <string name="live_segment">क्लिप %1$02d:%2$02d · कैमरे: %3$d</string>
     <string name="live_estimate">≈ %1$s लूप · %2$s GB खाली</string>
     <string name="duration_hm">%1$d घं %2$02d मि</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">आपका टेक्स्ट</string>
     <string name="overlay_address">निर्देशांक की जगह पता</string>
     <string name="overlay_address_sub">इंटरनेट ज़रूरी; नहीं तो निर्देशांक</string>
-    <string name="overlay_racing_hint">मान और स्रोत सेटिंग › रेसिंग में चुनें।</string>
+    <string name="overlay_racing_hint">मान और स्रोत मेनू › Racing सेटिंग्स में चुनें।</string>
     <string name="ov_time">तारीख़ और समय</string>
     <string name="ov_speed">गति</string>
     <string name="ov_position">GPS स्थान</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">अधिकतम %1$d</string>
     <string name="racing_peaks">ब्रेक %1$s g · एक्सेल. %2$s g · बाएँ %3$s g · दाएँ %4$s g</string>
     <string name="racing_reset">रीसेट</string>
-    <string name="racing_no_gauge">सेटिंग › रेसिंग में इंजन के मान चुनें।</string>
+    <string name="racing_no_gauge">मेनू › Racing सेटिंग्स में इंजन के मान चुनें।</string>
     <string name="value_rpm">RPM</string>
     <string name="value_coolant">कूलेंट</string>
     <string name="value_oil">तेल</string>
@@ -234,4 +234,11 @@
         <item quantity="one">रिकॉर्डिंग: %d कैमरा</item>
         <item quantity="other">रिकॉर्डिंग: %d कैमरे</item>
     </plurals>
+    <string name="videos_go_live">लाइव खोलें</string>
+    <string name="search_hint">कोई सेटिंग या मेनू खोजें</string>
+    <string name="search_clear">साफ़ करें</string>
+    <string name="search_empty">कुछ नहीं मिला</string>
+    <string name="menu">मेनू</string>
+    <string name="racing_settings">Racing सेटिंग्स</string>
+    <string name="state_stopped">रिकॉर्ड नहीं हो रहा</string>
 </resources>

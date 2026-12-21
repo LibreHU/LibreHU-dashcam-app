@@ -17,9 +17,9 @@
     <string name="not_recording">Not recording. Press Record.</string>
     <string name="notif_recording">Dashcam recording</string>
     <string name="notif_ready">Dashcam ready</string>
-    <string name="error_no_camera">Add a camera in Settings › Cameras</string>
+    <string name="error_no_camera">Add a camera in Menu › Cameras</string>
     <string name="error_permission">The camera permission is needed</string>
-    <string name="live_no_camera">No camera set up yet. Add one in Settings › Cameras.</string>
+    <string name="live_no_camera">No camera set up yet. Add one in Menu › Cameras.</string>
     <string name="live_segment">Clip %1$02d:%2$02d · cameras: %3$d</string>
     <string name="live_estimate">≈ %1$s of loop · %2$s GB free</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -78,7 +78,7 @@
     <string name="overlay_text">Your text</string>
     <string name="overlay_address">Address instead of coordinates</string>
     <string name="overlay_address_sub">Needs internet; coordinates otherwise</string>
-    <string name="overlay_racing_hint">Values and sources are chosen in Settings › Racing.</string>
+    <string name="overlay_racing_hint">Values and sources are chosen in Menu › Racing settings.</string>
     <string name="ov_time">Date and time</string>
     <string name="ov_speed">Speed</string>
     <string name="ov_position">GPS position</string>
@@ -162,7 +162,7 @@
     <string name="racing_max">Max %1$d</string>
     <string name="racing_peaks">Braking %1$s g · accel. %2$s g · left %3$s g · right %4$s g</string>
     <string name="racing_reset">Reset</string>
-    <string name="racing_no_gauge">Choose engine values in Settings › Racing.</string>
+    <string name="racing_no_gauge">Choose engine values in Menu › Racing settings.</string>
     <string name="value_rpm">RPM</string>
     <string name="value_coolant">Coolant</string>
     <string name="value_oil">Oil</string>
@@ -235,4 +235,11 @@
         <item quantity="one">Recording: %d camera</item>
         <item quantity="other">Recording: %d cameras</item>
     </plurals>
+    <string name="videos_go_live">Open Live</string>
+    <string name="search_hint">Search a setting or a menu</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_empty">Nothing found</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Racing settings</string>
+    <string name="state_stopped">Not recording</string>
 </resources>

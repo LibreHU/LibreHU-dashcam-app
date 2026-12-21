@@ -64,7 +64,10 @@ private fun missingReason(source: ValueSource): Int =
 
 /** Racing dashboard: speed, chosen engine values (OBD-II and / or CAN through LibreHU-service), G-force meter. */
 @Composable
-fun RacingScreen(onChooseGauges: () -> Unit) {
+fun RacingScreen(
+    onChooseGauges: () -> Unit,
+    onMenu: () -> Unit,
+) {
     val context = LocalContext.current
     val p = CarColors.palette
     val settings = remember { Settings(context) }
@@ -128,6 +131,9 @@ fun RacingScreen(onChooseGauges: () -> Unit) {
             }
             val maxShown = if (unit == SpeedUnit.MPH) maxSpeed / 1.609344 else maxSpeed
             Text(stringResource(R.string.racing_max, maxShown.roundToInt()), color = p.textDim, fontSize = Car.small)
+            Spacer(Modifier.height(16.dp))
+            // Full screen: « Menu » back to the menu (first key focus); here it leaves « Reset » its whole width.
+            MenuButton(Modifier.fillMaxWidth().initialFocus()) { onMenu() }
         }
         // G-force.
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -196,7 +202,8 @@ private fun Gauge(
             Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(pillShape()).background(if (f > 0.9f) p.record else p.accent))
         }
         // Two lines: the reason must be readable (« Aucune donnée de LibreHU-service » does not fit on one).
-        if (missing != null) Text(stringResource(missing), color = p.warning, fontSize = Car.small, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // Three lines: « Aucune donnée de LibreHU-service » was cut on two in a gauge a third of the screen wide.
+        if (missing != null) Text(stringResource(missing), color = p.warning, fontSize = Car.small, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

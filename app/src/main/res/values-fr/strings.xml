@@ -16,9 +16,9 @@
     <string name="not_recording">Pas d\'enregistrement. Appuie sur Enregistrer.</string>
     <string name="notif_recording">Dashcam : enregistrement</string>
     <string name="notif_ready">Dashcam prête</string>
-    <string name="error_no_camera">Ajoute une caméra dans Réglages › Caméras</string>
+    <string name="error_no_camera">Ajoute une caméra dans Menu › Caméras</string>
     <string name="error_permission">L\'autorisation Caméra est nécessaire</string>
-    <string name="live_no_camera">Aucune caméra configurée. Ajoutes-en une dans Réglages › Caméras.</string>
+    <string name="live_no_camera">Aucune caméra configurée. Ajoutes-en une dans Menu › Caméras.</string>
     <string name="live_segment">Séquence %1$02d:%2$02d · caméras : %3$d</string>
     <string name="live_estimate">≈ %1$s de boucle · %2$s Go libres</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Ton texte</string>
     <string name="overlay_address">Adresse au lieu des coordonnées</string>
     <string name="overlay_address_sub">Internet nécessaire ; sinon les coordonnées</string>
-    <string name="overlay_racing_hint">Valeurs et sources choisies dans Réglages › Racing.</string>
+    <string name="overlay_racing_hint">Valeurs et sources choisies dans Menu › Réglages Racing.</string>
     <string name="ov_time">Date et heure</string>
     <string name="ov_speed">Vitesse</string>
     <string name="ov_position">Position GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Max %1$d</string>
     <string name="racing_peaks">Freinage %1$s g · accél. %2$s g · gauche %3$s g · droite %4$s g</string>
     <string name="racing_reset">Remettre à zéro</string>
-    <string name="racing_no_gauge">Choisis les valeurs moteur dans Réglages › Racing.</string>
+    <string name="racing_no_gauge">Choisis les valeurs moteur dans Menu › Réglages Racing.</string>
     <string name="value_rpm">Régime</string>
     <string name="value_coolant">Eau</string>
     <string name="value_oil">Huile</string>
@@ -234,4 +234,11 @@
         <item quantity="one">Enregistrement : %d caméra</item>
         <item quantity="other">Enregistrement : %d caméras</item>
     </plurals>
+    <string name="videos_go_live">Ouvrir le direct</string>
+    <string name="search_hint">Rechercher un réglage ou un menu</string>
+    <string name="search_clear">Effacer</string>
+    <string name="search_empty">Aucun résultat</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Réglages Racing</string>
+    <string name="state_stopped">Pas d\'enregistrement</string>
 </resources>

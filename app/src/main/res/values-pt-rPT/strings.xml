@@ -16,9 +16,9 @@
     <string name="not_recording">Sem gravação. Toque em Gravar.</string>
     <string name="notif_recording">Dashcam a gravar</string>
     <string name="notif_ready">Dashcam pronta</string>
-    <string name="error_no_camera">Adicione uma câmara em Definições › Câmaras</string>
+    <string name="error_no_camera">Adicione uma câmara em Menu › Câmaras</string>
     <string name="error_permission">É necessária a autorização da câmara</string>
-    <string name="live_no_camera">Nenhuma câmara configurada. Adicione uma em Definições › Câmaras.</string>
+    <string name="live_no_camera">Nenhuma câmara configurada. Adicione uma em Menu › Câmaras.</string>
     <string name="live_segment">Clip %1$02d:%2$02d · câmaras: %3$d</string>
     <string name="live_estimate">≈ %1$s de ciclo · %2$s GB livres</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">O seu texto</string>
     <string name="overlay_address">Morada em vez de coordenadas</string>
     <string name="overlay_address_sub">Precisa de internet; caso contrário, coordenadas</string>
-    <string name="overlay_racing_hint">Os valores e as fontes escolhem-se em Definições › Racing.</string>
+    <string name="overlay_racing_hint">Os valores e as fontes escolhem-se em Menu › Definições do Racing.</string>
     <string name="ov_time">Data e hora</string>
     <string name="ov_speed">Velocidade</string>
     <string name="ov_position">Posição GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Máx. %1$d</string>
     <string name="racing_peaks">Travagem %1$s g · acel. %2$s g · esq. %3$s g · dir. %4$s g</string>
     <string name="racing_reset">Repor</string>
-    <string name="racing_no_gauge">Escolha os valores do motor em Definições › Racing.</string>
+    <string name="racing_no_gauge">Escolha os valores do motor em Menu › Definições do Racing.</string>
     <string name="value_rpm">Rotação</string>
     <string name="value_coolant">Refrigerante</string>
     <string name="value_oil">Óleo</string>
@@ -234,4 +234,11 @@
         <item quantity="one">A gravar: %d câmara</item>
         <item quantity="other">A gravar: %d câmaras</item>
     </plurals>
+    <string name="videos_go_live">Abrir Direto</string>
+    <string name="search_hint">Pesquisar uma definição ou um menu</string>
+    <string name="search_clear">Limpar</string>
+    <string name="search_empty">Nada encontrado</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Definições do Racing</string>
+    <string name="state_stopped">Não está a gravar</string>
 </resources>

@@ -16,9 +16,9 @@
     <string name="not_recording">Kayıt yok. Kaydet\'e dokunun.</string>
     <string name="notif_recording">Dashcam kaydediyor</string>
     <string name="notif_ready">Dashcam hazır</string>
-    <string name="error_no_camera">Ayarlar › Kameralar\'dan bir kamera ekleyin</string>
+    <string name="error_no_camera">Menü › Kameralar\'dan bir kamera ekleyin</string>
     <string name="error_permission">Kamera izni gerekli</string>
-    <string name="live_no_camera">Henüz kamera ayarlanmadı. Ayarlar › Kameralar\'dan bir kamera ekleyin.</string>
+    <string name="live_no_camera">Henüz kamera ayarlanmadı. Menü › Kameralar\'dan bir kamera ekleyin.</string>
     <string name="live_segment">Klip %1$02d:%2$02d · kamera: %3$d</string>
     <string name="live_estimate">≈ %1$s döngü · %2$s GB boş</string>
     <string name="duration_hm">%1$d sa %2$02d dk</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Kendi metniniz</string>
     <string name="overlay_address">Koordinat yerine adres</string>
     <string name="overlay_address_sub">İnternet gerekir; yoksa koordinatlar</string>
-    <string name="overlay_racing_hint">Değerler ve kaynaklar Ayarlar › Racing\'de seçilir.</string>
+    <string name="overlay_racing_hint">Değerler ve kaynaklar Menü › Racing ayarları\'de seçilir.</string>
     <string name="ov_time">Tarih ve saat</string>
     <string name="ov_speed">Hız</string>
     <string name="ov_position">GPS konumu</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Maks. %1$d</string>
     <string name="racing_peaks">Fren %1$s g · hızlanma %2$s g · sol %3$s g · sağ %4$s g</string>
     <string name="racing_reset">Sıfırla</string>
-    <string name="racing_no_gauge">Motor değerlerini Ayarlar › Racing\'de seçin.</string>
+    <string name="racing_no_gauge">Motor değerlerini Menü › Racing ayarları\'de seçin.</string>
     <string name="value_rpm">Devir</string>
     <string name="value_coolant">Soğutma suyu</string>
     <string name="value_oil">Yağ</string>
@@ -234,4 +234,11 @@
         <item quantity="one">Kayıt: %d kamera</item>
         <item quantity="other">Kayıt: %d kamera</item>
     </plurals>
+    <string name="videos_go_live">Canlı\'yı aç</string>
+    <string name="search_hint">Ayar ya da menü ara</string>
+    <string name="search_clear">Temizle</string>
+    <string name="search_empty">Hiçbir şey bulunamadı</string>
+    <string name="menu">Menü</string>
+    <string name="racing_settings">Racing ayarları</string>
+    <string name="state_stopped">Kayıt yapılmıyor</string>
 </resources>

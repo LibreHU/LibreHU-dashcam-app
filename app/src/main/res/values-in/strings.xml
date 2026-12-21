@@ -16,9 +16,9 @@
     <string name="not_recording">Tidak merekam. Tekan Rekam.</string>
     <string name="notif_recording">Dashcam sedang merekam</string>
     <string name="notif_ready">Dashcam siap</string>
-    <string name="error_no_camera">Tambahkan kamera di Setelan › Kamera</string>
+    <string name="error_no_camera">Tambahkan kamera di Menu › Kamera</string>
     <string name="error_permission">Izin kamera diperlukan</string>
-    <string name="live_no_camera">Belum ada kamera. Tambahkan di Setelan › Kamera.</string>
+    <string name="live_no_camera">Belum ada kamera. Tambahkan di Menu › Kamera.</string>
     <string name="live_segment">Klip %1$02d:%2$02d · kamera: %3$d</string>
     <string name="live_estimate">≈ %1$s rekaman berulang · %2$s GB kosong</string>
     <string name="duration_hm">%1$d j %2$02d mnt</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Teks Anda</string>
     <string name="overlay_address">Alamat, bukan koordinat</string>
     <string name="overlay_address_sub">Perlu internet; jika tidak, koordinat</string>
-    <string name="overlay_racing_hint">Nilai dan sumber dipilih di Setelan › Racing.</string>
+    <string name="overlay_racing_hint">Nilai dan sumber dipilih di Menu › Pengaturan Racing.</string>
     <string name="ov_time">Tanggal dan waktu</string>
     <string name="ov_speed">Kecepatan</string>
     <string name="ov_position">Posisi GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Maks. %1$d</string>
     <string name="racing_peaks">Rem %1$s g · akselerasi %2$s g · kiri %3$s g · kanan %4$s g</string>
     <string name="racing_reset">Atur ulang</string>
-    <string name="racing_no_gauge">Pilih nilai mesin di Setelan › Racing.</string>
+    <string name="racing_no_gauge">Pilih nilai mesin di Menu › Pengaturan Racing.</string>
     <string name="value_rpm">RPM</string>
     <string name="value_coolant">Pendingin</string>
     <string name="value_oil">Oli</string>
@@ -229,4 +229,11 @@
     <plurals name="toast_started">
         <item quantity="other">Merekam: %d kamera</item>
     </plurals>
+    <string name="videos_go_live">Buka Langsung</string>
+    <string name="search_hint">Cari setelan atau menu</string>
+    <string name="search_clear">Hapus</string>
+    <string name="search_empty">Tidak ditemukan</string>
+    <string name="menu">Menu</string>
+    <string name="racing_settings">Pengaturan Racing</string>
+    <string name="state_stopped">Tidak merekam</string>
 </resources>

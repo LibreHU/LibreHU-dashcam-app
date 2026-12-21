@@ -16,9 +16,9 @@
     <string name="not_recording">Nenahrává se. Stiskněte Nahrávat.</string>
     <string name="notif_recording">Dashcam nahrává</string>
     <string name="notif_ready">Dashcam připravena</string>
-    <string name="error_no_camera">Přidejte kameru v Nastavení › Kamery</string>
+    <string name="error_no_camera">Přidejte kameru v Nabídka › Kamery</string>
     <string name="error_permission">Je potřeba oprávnění ke kameře</string>
-    <string name="live_no_camera">Zatím není nastavena žádná kamera. Přidejte ji v Nastavení › Kamery.</string>
+    <string name="live_no_camera">Zatím není nastavena žádná kamera. Přidejte ji v Nabídka › Kamery.</string>
     <string name="live_segment">Klip %1$02d:%2$02d · kamery: %3$d</string>
     <string name="live_estimate">≈ %1$s smyčky · volno %2$s GB</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">Vlastní text</string>
     <string name="overlay_address">Adresa místo souřadnic</string>
     <string name="overlay_address_sub">Vyžaduje internet; jinak souřadnice</string>
-    <string name="overlay_racing_hint">Hodnoty a zdroje se volí v Nastavení › Racing.</string>
+    <string name="overlay_racing_hint">Hodnoty a zdroje se volí v Nabídka › Nastavení Racing.</string>
     <string name="ov_time">Datum a čas</string>
     <string name="ov_speed">Rychlost</string>
     <string name="ov_position">Poloha GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">Max. %1$d</string>
     <string name="racing_peaks">Brzdění %1$s g · zrychl. %2$s g · vlevo %3$s g · vpravo %4$s g</string>
     <string name="racing_reset">Vynulovat</string>
-    <string name="racing_no_gauge">Vyberte hodnoty motoru v Nastavení › Racing.</string>
+    <string name="racing_no_gauge">Vyberte hodnoty motoru v Nabídka › Nastavení Racing.</string>
     <string name="value_rpm">Otáčky</string>
     <string name="value_coolant">Chladicí kapalina</string>
     <string name="value_oil">Olej</string>
@@ -244,4 +244,11 @@
         <item quantity="many">Nahrávání: %d kamery</item>
         <item quantity="other">Nahrávání: %d kamer</item>
     </plurals>
+    <string name="videos_go_live">Otevřít Živě</string>
+    <string name="search_hint">Hledat nastavení nebo nabídku</string>
+    <string name="search_clear">Vymazat</string>
+    <string name="search_empty">Nic nenalezeno</string>
+    <string name="menu">Nabídka</string>
+    <string name="racing_settings">Nastavení Racing</string>
+    <string name="state_stopped">Nenahrává</string>
 </resources>

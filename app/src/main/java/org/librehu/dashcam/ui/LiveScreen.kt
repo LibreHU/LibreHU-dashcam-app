@@ -18,6 +18,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -157,8 +159,12 @@ fun rememberPermissionAsker(
     return { launcher.launch(permissions) }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LiveScreen(onAddCamera: () -> Unit) {
+fun LiveScreen(
+    onAddCamera: () -> Unit,
+    onMenu: () -> Unit,
+) {
     val context = LocalContext.current
     val p = CarColors.palette
     val settings = remember { Settings(context) }
@@ -231,13 +237,14 @@ fun LiveScreen(onAddCamera: () -> Unit) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Full screen: « Menu » back to the menu (search, categories, settings).
+            MenuButton { onMenu() }
             if (state.recording) {
                 // Protect first (the action of an incident), Stop after it and only on a second tap.
-                BigButton(stringResource(R.string.protect), Icons.Filled.Lock, p.record) {
+                BigButton(stringResource(R.string.protect), Icons.Filled.Lock, p.recordButton, p.onRecordButton, Modifier.initialFocus(state.recording)) {
                     DashcamService.send(context, DashcamService.ACTION_PROTECT)
                 }
-                Spacer(Modifier.width(16.dp))
                 BigButton(
                     stringResource(if (stopArmed) R.string.stop_confirm else R.string.stop),
                     Icons.Filled.Stop,
@@ -252,11 +259,11 @@ fun LiveScreen(onAddCamera: () -> Unit) {
                     }
                 }
             } else {
-                BigButton(stringResource(R.string.record), Icons.Filled.FiberManualRecord, p.record) {
+                BigButton(stringResource(R.string.record), Icons.Filled.FiberManualRecord, p.recordButton, p.onRecordButton, Modifier.initialFocus(state.recording)) {
                     DashcamService.send(context, DashcamService.ACTION_START)
                 }
             }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            Column(Modifier.weight(1f).align(Alignment.CenterVertically), horizontalAlignment = Alignment.End) {
                 if (state.recording) {
                     val s = ((now - state.segmentSince) / 1000).coerceAtLeast(0)
                     Text(

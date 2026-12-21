@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import androidx.core.app.ServiceCompat
@@ -88,6 +89,9 @@ class DashcamService :
     private var overlay: OverlayConfig = OverlayConfig.DEFAULT
     private var gforceOn = false
     private var ticks = 0
+
+    /** Last « storage almost full » alert (elapsed realtime), 0 = none yet. */
+    private var storageAlertAt = 0L
 
     @Volatile
     private var currentStamp = SegmentStore.stamp()
@@ -220,9 +224,13 @@ class DashcamService :
                 .setContentText(if (count > 0) resources.getQuantityString(R.plurals.cameras_recording, count, count) else null)
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(Notification.Action.Builder(null, getString(R.string.protect), action(ACTION_PROTECT, 1)).build())
-                .addAction(Notification.Action.Builder(null, getString(R.string.stop), action(ACTION_STOP, 2)).build())
-                .build()
+                .apply {
+                    // Protect and Stop only while recording (the « ready » notification protected old segments).
+                    if (count > 0) {
+                        addAction(Notification.Action.Builder(null, getString(R.string.protect), action(ACTION_PROTECT, 1)).build())
+                        addAction(Notification.Action.Builder(null, getString(R.string.stop), action(ACTION_STOP, 2)).build())
+                    }
+                }.build()
         var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         if (granted(Manifest.permission.RECORD_AUDIO)) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
@@ -254,20 +262,27 @@ class DashcamService :
 
     private fun startRecording() {
         main.removeCallbacks(stopAfterAcc)
-        settings.wanted = true
-        KeepAlive.scheduleWatchdog(this)
-        if (recorders.isNotEmpty()) return
+        if (recorders.isNotEmpty()) {
+            settings.wanted = true
+            return
+        }
+        // Checks first: before 21/12/2026 « wanted » and the watchdog were set even without a camera or the camera
+        // permission, and the watchdog woke the service every 3 minutes for the same alert.
         val cameras = settings.cameras.filter { it.enabled }
         if (cameras.isEmpty()) {
             state.value = DashcamState(error = getString(R.string.error_no_camera))
             Notify.toast(this, R.string.error_no_camera)
+            cannotStart()
             return
         }
         if (!granted(Manifest.permission.CAMERA)) {
             state.value = DashcamState(error = getString(R.string.error_permission))
             Notify.alert(this, R.string.error_permission)
+            cannotStart()
             return
         }
+        settings.wanted = true
+        KeepAlive.scheduleWatchdog(this)
         if (settings.keepAliveRoot) KeepAlive.applyRoot(this)
         store = SegmentStore(this, settings.volume)
         overlay = settings.overlay
@@ -294,6 +309,14 @@ class DashcamService :
         main.postDelayed(ticker, 1000)
         goForeground()
         Notify.toast(this, resources.getQuantityString(R.plurals.toast_started, cameras.size, cameras.size))
+    }
+
+    /** Nothing to record: leave the foreground (no « ready » notification left behind) and stop. */
+    private fun cannotStart() {
+        if (recorders.isNotEmpty()) return
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        fgType = 0
+        stopSelf()
     }
 
     private fun stopRecording(byUser: Boolean) {
@@ -384,10 +407,17 @@ class DashcamService :
         tracks.values.forEach { it.tick(fix, line) }
         cameraStatus.value = recorders.mapValues { it.value.status.value }
         if (++ticks % 10 == 0) {
+            // A location permission given since the start: the GPS starts now (position, speed, track).
+            LocationHub.retry(this)
             val s = store ?: return
             val keep = settings.keepFreeMb * 1024L * 1024L
             s.enforce(keep, currentStamp)
-            if (s.freeBytes() < keep / 2) Notify.alert(this, R.string.toast_storage_full)
+            // Storage almost full: said again every 10 minutes at most (it was every 10 s, a toast while driving).
+            val now = SystemClock.elapsedRealtime()
+            if (s.freeBytes() < keep / 2 && (storageAlertAt == 0L || now - storageAlertAt >= STORAGE_ALERT_MS)) {
+                storageAlertAt = now
+                Notify.alert(this, R.string.toast_storage_full)
+            }
         }
     }
 
@@ -470,6 +500,7 @@ class DashcamService :
         private const val CHANNEL = "dashcam"
         private const val NOTIF_ID = 1
         private const val NOTIF_ASK_ID = 2
+        private const val STORAGE_ALERT_MS = 10 * 60_000L
         const val ACTION_START = "org.librehu.dashcam.action.START"
         const val ACTION_STOP = "org.librehu.dashcam.action.STOP"
         const val ACTION_PROTECT = "org.librehu.dashcam.action.PROTECT"

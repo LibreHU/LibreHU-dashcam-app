@@ -16,9 +16,9 @@
     <string name="not_recording">ไม่ได้บันทึก กดบันทึก</string>
     <string name="notif_recording">กล้องติดรถกำลังบันทึก</string>
     <string name="notif_ready">กล้องติดรถพร้อมแล้ว</string>
-    <string name="error_no_camera">เพิ่มกล้องใน การตั้งค่า › กล้อง</string>
+    <string name="error_no_camera">เพิ่มกล้องใน เมนู › กล้อง</string>
     <string name="error_permission">ต้องใช้สิทธิ์กล้อง</string>
-    <string name="live_no_camera">ยังไม่ได้ตั้งค่ากล้อง เพิ่มกล้องใน การตั้งค่า › กล้อง</string>
+    <string name="live_no_camera">ยังไม่ได้ตั้งค่ากล้อง เพิ่มกล้องใน เมนู › กล้อง</string>
     <string name="live_segment">คลิป %1$02d:%2$02d · กล้อง: %3$d</string>
     <string name="live_estimate">≈ วนบันทึก %1$s · ว่าง %2$s GB</string>
     <string name="duration_hm">%1$d ชม. %2$02d นาที</string>
@@ -77,7 +77,7 @@
     <string name="overlay_text">ข้อความของคุณ</string>
     <string name="overlay_address">ที่อยู่แทนพิกัด</string>
     <string name="overlay_address_sub">ต้องใช้อินเทอร์เน็ต ไม่เช่นนั้นแสดงพิกัด</string>
-    <string name="overlay_racing_hint">เลือกค่าและแหล่งข้อมูลใน การตั้งค่า › เรซซิ่ง</string>
+    <string name="overlay_racing_hint">เลือกค่าและแหล่งข้อมูลใน เมนู › การตั้งค่า Racing</string>
     <string name="ov_time">วันที่และเวลา</string>
     <string name="ov_speed">ความเร็ว</string>
     <string name="ov_position">ตำแหน่ง GPS</string>
@@ -161,7 +161,7 @@
     <string name="racing_max">สูงสุด %1$d</string>
     <string name="racing_peaks">เบรก %1$s g · เร่ง %2$s g · ซ้าย %3$s g · ขวา %4$s g</string>
     <string name="racing_reset">รีเซ็ต</string>
-    <string name="racing_no_gauge">เลือกค่าเครื่องยนต์ใน การตั้งค่า › เรซซิ่ง</string>
+    <string name="racing_no_gauge">เลือกค่าเครื่องยนต์ใน เมนู › การตั้งค่า Racing</string>
     <string name="value_rpm">รอบเครื่อง</string>
     <string name="value_coolant">น้ำหล่อเย็น</string>
     <string name="value_oil">น้ำมันเครื่อง</string>
@@ -229,4 +229,11 @@
     <plurals name="toast_started">
         <item quantity="other">กำลังบันทึก: กล้อง %d ตัว</item>
     </plurals>
+    <string name="videos_go_live">เปิดภาพสด</string>
+    <string name="search_hint">ค้นหาการตั้งค่าหรือเมนู</string>
+    <string name="search_clear">ล้าง</string>
+    <string name="search_empty">ไม่พบอะไร</string>
+    <string name="menu">เมนู</string>
+    <string name="racing_settings">การตั้งค่า Racing</string>
+    <string name="state_stopped">ไม่ได้บันทึก</string>
 </resources>

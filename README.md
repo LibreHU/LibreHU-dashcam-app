@@ -21,7 +21,7 @@ de [LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app) (émulateur And
 ## Ce qu'elle fait
 
 - **Plusieurs caméras en même temps**, autant que l'autoradio en supporte : l'utilisateur les ajoute dans
-  Réglages › Caméras (caméras USB UVC et caméras vues par Android : intégrées, AHD / CVBS du vendor). Chaque caméra a
+  Menu › Caméras (caméras USB UVC et caméras vues par Android : intégrées, AHD / CVBS du vendor). Chaque caméra a
   son nom, sa taille (480p / 720p / 1080p), ses images/s, son mode, son son. Une caméra débranchée ou prise par la vue
   de recul est reprise toute seule.
 - **Deux modes par caméra USB** :
@@ -60,8 +60,12 @@ de [LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app) (émulateur And
   carburant, rapport, volant…), **accéléromètre G** (capteur de l'autoradio, capteur externe vu par Android, ou calculé
   avec la vitesse et le cap GPS), trace et pics, calibration.
 - **Lecteur intégré** : TS / MP4 avec Media3 (avance rapide), AVI MJPEG avec son ; fichier abîmé : message clair.
-- Écrans pensés pour la voiture et **au thème de LibreHU Launcher** (style moderne ≈ Android Auto, ou usine /
-  LHU-Link) : rail à gauche, cibles de 76 dp et plus, texte de 24 sp, focus visible aux touches ; **20 langues**.
+- **Même look que LibreHU-service** (bêta, 21/12/2026) : Material 3 Expressive, police Google Sans Flex (SIL OFL 1.1,
+  [third_party/GoogleSansFlex-OFL.txt](third_party/GoogleSansFlex-OFL.txt)), couleurs du fond d'écran sur Android 12+,
+  sombre la nuit (phares) et couleur d'accent de LibreHU Launcher. Menu à gauche avec la **recherche** et les
+  catégories, page à droite ; Direct et Racing en plein écran avec un bouton « Menu » ; sur un téléphone, une seule
+  colonne. Cibles de 76 dp et plus, texte de 24 sp (rien sous 20 sp), focus visible et de départ pour les touches du
+  volant ; **20 langues**. Les styles usine / LHU-Link du launcher ne s'appliquent plus à l'appli (comme au service).
 
 Les vidéos sont dans `Android/data/org.librehu.dashcam/files/DashCam/` du stockage choisi (interne, carte SD ou
 clé USB) : pas de permission de stockage nécessaire.
