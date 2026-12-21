@@ -7,34 +7,22 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.SdStorage
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -48,20 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.librehu.dashcam.BuildConfig
 import org.librehu.dashcam.DashcamService
 import org.librehu.dashcam.KeepAlive
 import org.librehu.dashcam.MicChoice
@@ -110,7 +92,7 @@ private fun reload(context: Context) {
 private fun ReloadNotice() {
     val recording = DashcamService.state.collectAsState().value.recording
     if (recording) {
-        Text(stringResource(R.string.reload_notice), color = CarColors.palette.textDim, fontSize = Car.small, modifier = Modifier.padding(bottom = 8.dp))
+        Text(stringResource(R.string.reload_notice), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
     }
 }
 
@@ -141,7 +123,7 @@ fun CamerasPage(
     val cams = remember { s.cameras }
     val statuses by DashcamService.cameraStatus.collectAsState()
     Page(stringResource(R.string.set_cameras), onBack) {
-        Text(stringResource(R.string.cameras_hint), color = CarColors.palette.textDim, fontSize = Car.small, modifier = Modifier.padding(bottom = 8.dp))
+        Text(stringResource(R.string.cameras_hint), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
         cams.forEach { c ->
             val st = statuses[c.id]
             val detail =
@@ -201,10 +183,10 @@ fun AddCameraPage(
     Page(stringResource(R.string.camera_add), onBack) {
         val list = found
         if (list == null) {
-            Text(stringResource(R.string.camera_searching), color = CarColors.palette.textDim, fontSize = Car.body, modifier = Modifier.padding(vertical = 12.dp))
+            Text(stringResource(R.string.camera_searching), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 12.dp))
         }
         if (list != null && list.isEmpty()) {
-            Text(stringResource(R.string.no_camera_found), color = CarColors.palette.textDim, fontSize = Car.body, modifier = Modifier.padding(vertical = 12.dp))
+            Text(stringResource(R.string.no_camera_found), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 12.dp))
         }
         list?.forEach { f ->
             LinkRow(f.label, null, if (f.usb) Icons.Filled.Usb else Icons.Filled.Videocam) {
@@ -316,9 +298,9 @@ private fun NameField(
             text = it.take(40)
             onDone(text)
         },
-        label = { Text(label, fontSize = Car.small) },
+        label = { Text(label, style = MaterialTheme.typography.bodySmall) },
         singleLine = true,
-        textStyle = TextStyle(fontSize = Car.body, color = p.text),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = p.text),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.accent, unfocusedBorderColor = p.textDim, cursorColor = p.accent),
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
     )
@@ -336,7 +318,7 @@ fun OverlayPage(onBack: (() -> Unit)?) {
         s.overlay = it
     }
     Page(stringResource(R.string.set_overlay), onBack) {
-        Text(stringResource(R.string.overlay_hint), color = CarColors.palette.textDim, fontSize = Car.small)
+        Text(stringResource(R.string.overlay_hint), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall)
         o.elements.forEach { e ->
             SectionTitle(stringResource(kindLabel(e.kind)))
             SwitchRow(stringResource(R.string.overlay_show), e.enabled) { save(o.with(e.copy(enabled = it))) }
@@ -372,7 +354,7 @@ fun OverlayPage(onBack: (() -> Unit)?) {
                             save(o.copy(address = it))
                         }
                     OverlayKind.ENGINE, OverlayKind.GFORCE ->
-                        Text(stringResource(R.string.overlay_racing_hint), color = CarColors.palette.textDim, fontSize = Car.small)
+                        Text(stringResource(R.string.overlay_racing_hint), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall)
                     else -> Unit
                 }
             }
@@ -380,29 +362,25 @@ fun OverlayPage(onBack: (() -> Unit)?) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Colour of the overlay text: 7 colours, so a M3E drop-down list (control 25), each with its colour and its name. */
 @Composable
 private fun Swatches(
     selected: Int,
     onSelect: (Int) -> Unit,
 ) {
     val p = CarColors.palette
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(cardShape()).background(p.surface).padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Text(stringResource(R.string.overlay_color), color = p.text, fontSize = Car.body)
-        FlowRow(Modifier.padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OVERLAY_COLORS.forEachIndexed { i, c ->
-                val name = OVERLAY_COLOR_NAMES.getOrNull(i)?.let { stringResource(it) } ?: ""
-                Box(
-                    Modifier
-                        .size(Car.target)
-                        .clip(CircleShape)
-                        .background(Color(c))
-                        .then(if (c == selected) Modifier.border(4.dp, p.text, CircleShape) else Modifier)
-                        .carFocus(CircleShape)
-                        .selectable(selected = c == selected, role = Role.RadioButton) { onSelect(c) }
-                        .semantics { contentDescription = name },
-                )
-            }
+    val names = OVERLAY_COLOR_NAMES.map { stringResource(it) }
+    CardBlock(Modifier.padding(vertical = 4.dp)) {
+        Column {
+            Text(stringResource(R.string.overlay_color), color = p.text, style = MaterialTheme.typography.bodyLargeEmphasized)
+            Spacer(Modifier.height(10.dp))
+            CarDropdown(
+                OVERLAY_COLORS.mapIndexed { i, c -> c to names.getOrElse(i) { "" } },
+                selected,
+                Modifier.fillMaxWidth(),
+                icon = { c -> Dot(Color(c), 24.dp) },
+                onSelect = onSelect,
+            )
         }
     }
 }
@@ -534,7 +512,7 @@ fun SoundPage(onBack: (() -> Unit)?) {
         }
         if (mic == MicChoice.USB) {
             if (usb.isEmpty()) {
-                Text(stringResource(R.string.mic_none_usb), color = CarColors.palette.textDim, fontSize = Car.small)
+                Text(stringResource(R.string.mic_none_usb), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall)
             } else {
                 ChoiceRow(stringResource(R.string.mic_usb_pick), usb.map { it to it }, usbName.ifEmpty { usb.first() }) {
                     usbName = it
@@ -554,7 +532,7 @@ fun SoundPage(onBack: (() -> Unit)?) {
                 else -> stringResource(R.string.mic_idle)
             },
             color = CarColors.palette.textDim,
-            fontSize = Car.small,
+            style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 12.dp),
         )
     }
@@ -606,7 +584,7 @@ fun StartupPage(onBack: (() -> Unit)?) {
             s.keepAliveRoot = it
             if (it) KeepAlive.applyRoot(context)
         }
-        if (qb == false) Text(stringResource(R.string.qb_missing), color = CarColors.palette.warning, fontSize = Car.small, modifier = Modifier.padding(vertical = 8.dp))
+        if (qb == false) Text(stringResource(R.string.qb_missing), color = CarColors.palette.warning, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp))
         SwitchRow(stringResource(R.string.set_toasts), toasts) {
             toasts = it
             s.toasts = it
@@ -633,7 +611,7 @@ fun RacingSettingsPage(onBack: (() -> Unit)?) {
             s.racingSpeed = it
         }
         SectionTitle(stringResource(R.string.racing_gauges))
-        Text(stringResource(R.string.racing_gauges_sub), color = CarColors.palette.textDim, fontSize = Car.small)
+        Text(stringResource(R.string.racing_gauges_sub), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall)
         CarValue.entries.forEach { v ->
             val chosen = gauges.firstOrNull { it.first == v }
             SwitchRow(stringResource(v.label), chosen != null, enabled = chosen != null || gauges.size < 6) { on ->

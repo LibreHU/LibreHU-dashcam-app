@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,11 +23,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,13 +40,20 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,13 +62,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -191,15 +196,12 @@ fun AppShell() {
                             open,
                             Modifier.width(paneWidth).fillMaxHeight().padding(start = 16.dp, top = 20.dp, bottom = 16.dp),
                         )
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .padding(16.dp)
-                                .clip(RoundedCornerShape(28.dp))
-                                .background(MaterialTheme.colorScheme.surface)
-                                .padding(start = 24.dp, end = 24.dp, top = 16.dp),
-                        ) { page() }
+                        // The page: a Material surface with the extra-large corners (28 dp) of the theme.
+                        Surface(
+                            Modifier.weight(1f).fillMaxHeight().padding(16.dp),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            color = MaterialTheme.colorScheme.surface,
+                        ) { Box(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) { page() } }
                     }
                 }
             }
@@ -298,6 +300,7 @@ private fun badge(cat: Category): Pair<Color, Color> {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CategoryRow(
     cat: Category,
@@ -310,47 +313,50 @@ private fun CategoryRow(
     // The current category: scrolled into view, and the first focus for the wheel and front keys.
     val view = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { if (selected) runCatching { view.bringIntoView() } }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(end = 8.dp)
-            .bringIntoViewRequester(view)
-            .then(if (selected) Modifier.initialFocus(cat) else Modifier)
-            .heightIn(min = 88.dp)
-            .clip(CircleShape)
-            .background(if (selected) c.secondaryContainer else Color.Transparent)
-            .carFocus(CircleShape)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-            Icon(cat.icon, null, tint = fg, modifier = Modifier.size(28.dp))
-        }
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(cat.label),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (selected) c.onSecondaryContainer else c.onSurface,
-                // Two lines: « Enregistrement et stockage » was cut on a 360 dp pane and on a phone.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (summary.isNotEmpty()) {
-                Text(
-                    summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (selected) c.onSecondaryContainer else c.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    // M3E list item that can be selected (corners morph on press, 16 dp when chosen, m3.material.io Lists > Specs).
+    ListItem(
+        selected = selected,
+        onClick = onClick,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(end = 8.dp)
+                .bringIntoViewRequester(view)
+                .then(if (selected) Modifier.initialFocus(cat) else Modifier)
+                .heightIn(min = 88.dp)
+                .carFocus(MaterialTheme.shapes.large)
+                .semantics { role = Role.Tab },
+        leadingContent = {
+            Surface(Modifier.size(52.dp), shape = CircleShape, color = bg, contentColor = fg) {
+                Box(contentAlignment = Alignment.Center) { Icon(cat.icon, null, modifier = Modifier.size(28.dp)) }
             }
-        }
+        },
+        supportingContent =
+            if (summary.isNotEmpty()) {
+                { Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            } else {
+                null
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        shapes = ListItemDefaults.segmentedShapes(0, 1),
+        colors =
+            ListItemDefaults.segmentedColors(
+                containerColor = Color.Transparent,
+                contentColor = c.onSurface,
+                supportingContentColor = c.onSurfaceVariant,
+                selectedContainerColor = c.secondaryContainer,
+                selectedContentColor = c.onSecondaryContainer,
+                selectedSupportingContentColor = c.onSecondaryContainer,
+            ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        // Two lines: « Enregistrement et stockage » was cut on a 360 dp pane and on a phone.
+        Text(stringResource(cat.label), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** The search field, as the service's: a pill on the highest container, 76 dp high, text at the body size. */
+/** The search field: the M3E search bar's input field (56 dp, m3.material.io Search > Specs) on the highest container. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SearchField(
     query: String,
@@ -358,36 +364,31 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.colorScheme
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQuery,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge,
-        shape = RoundedCornerShape(36.dp),
-        placeholder = { Text(stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(Icons.Filled.Search, null, tint = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp)) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQuery("") }, modifier = Modifier.padding(end = 4.dp)) {
-                    Icon(Icons.Filled.Close, stringResource(R.string.search_clear), tint = c.onSurface)
-                }
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        colors =
-            OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = c.surfaceContainerHighest,
-                unfocusedContainerColor = c.surfaceContainerHighest,
-                focusedTextColor = c.onSurface,
-                unfocusedTextColor = c.onSurface,
-                focusedBorderColor = c.primary,
-                unfocusedBorderColor = Color.Transparent,
-                cursorColor = c.primary,
-                focusedPlaceholderColor = c.onSurfaceVariant,
-                unfocusedPlaceholderColor = c.onSurfaceVariant,
-            ),
-        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp),
-    )
+    val shape = SearchBarDefaults.inputFieldShape
+    Surface(modifier.fillMaxWidth().carFocus(shape), shape = shape, color = c.surfaceContainerHighest) {
+        CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyLarge) {
+            SearchBarDefaults.InputField(
+                query = query,
+                onQueryChange = onQuery,
+                onSearch = {},
+                expanded = query.isNotBlank(),
+                onExpandedChange = {},
+                placeholder = { Text(stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(Icons.Filled.Search, null, tint = c.onSurfaceVariant) },
+                trailingIcon =
+                    if (query.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { onQuery("") }, shapes = IconButtonDefaults.shapes()) {
+                                Icon(Icons.Filled.Close, stringResource(R.string.search_clear), tint = c.onSurface)
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                colors = SearchBarDefaults.inputFieldColors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
+            )
+        }
+    }
 }
 
 /** Something the search finds: a category or one of its settings, by the label shown on its page. */

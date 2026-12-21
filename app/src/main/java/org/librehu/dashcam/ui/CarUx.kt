@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +54,7 @@ fun Modifier.initialFocus(key: Any? = Unit): Modifier {
 fun FitGroup(
     count: Int,
     modifier: Modifier = Modifier,
+    fallback: (@Composable () -> Unit)? = null,
     item: @Composable (i: Int, connected: Boolean) -> Unit,
 ) {
     // The slots outlive one measure and are recomposed on their own: they read the current count, never the one
@@ -69,6 +69,9 @@ fun FitGroup(
             subcompose("content") {
                 if (connected) {
                     Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) { for (i in 0 until n) item(i, true) }
+                } else if (fallback != null) {
+                    // Too wide for one line: the caller's drop-down list (control 25).
+                    fallback()
                 } else {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (i in 0 until n) item(i, false)
@@ -94,8 +97,8 @@ fun choiceColors(): ToggleButtonColors =
     )
 
 /**
- * Shapes of button [i] of a connected group of [count]: Material's own, but a checked button keeps its corners
- * (Material turns a checked button into a pill, which in the middle of the group reads as a break in the row).
+ * Shapes of button [i] of a connected group of [count]: Material's own, as the M3E spec draws them (the checked
+ * button turns round; keeping its corners, as before 21/12/2026, was not M3E).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -103,12 +106,10 @@ fun connectedShapes(
     i: Int,
     count: Int,
 ): ToggleButtonShapes {
-    if (count <= 1) return ToggleButtonShapes(CircleShape, CircleShape, CircleShape)
-    val s =
-        when (i) {
-            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-            count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-        }
-    return ToggleButtonShapes(s.shape, s.pressedShape, s.shape)
+    if (count <= 1) return ToggleButtonDefaults.shapesFor(SIZE_M)
+    return when (i) {
+        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+        count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+    }
 }

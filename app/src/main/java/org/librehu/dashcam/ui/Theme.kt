@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
@@ -21,6 +22,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -200,6 +202,22 @@ internal val CarTypography =
         labelLarge = style(22, 28, 500),
         labelMedium = style(20, 26, 500),
         labelSmall = style(20, 26, 500),
+        // M3E emphasized styles at the same car sizes (titles, key actions), weight one step up.
+        displayLargeEmphasized = style(72, 80, 500),
+        displayMediumEmphasized = style(60, 68, 500),
+        displaySmallEmphasized = style(52, 60, 500),
+        headlineLargeEmphasized = style(44, 52, 500),
+        headlineMediumEmphasized = style(36, 44, 500),
+        headlineSmallEmphasized = style(30, 38, 500),
+        titleLargeEmphasized = style(28, 36, 700),
+        titleMediumEmphasized = style(26, 32, 700),
+        titleSmallEmphasized = style(24, 30, 700),
+        bodyLargeEmphasized = style(24, 32, 500),
+        bodyMediumEmphasized = style(22, 30, 500),
+        bodySmallEmphasized = style(20, 28, 500),
+        labelLargeEmphasized = style(22, 28, 700),
+        labelMediumEmphasized = style(20, 26, 700),
+        labelSmallEmphasized = style(20, 26, 700),
     )
 
 /** Light / dark and accent from [ThemeFollower] (headlights → night mode, or the launcher's theme). */
@@ -257,7 +275,11 @@ fun CarTheme(content: @Composable () -> Unit) {
     SideEffect { if (CarColors.palette != palette) CarColors.palette = palette }
     // The palette of this very frame (the SideEffect above only lands after it): no flash of the old colours.
     if (CarColors.palette != palette) CarColors.palette = palette
-    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography, content = content)
+    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography) {
+        // Components keep their M3E size (M 56 dp, L 96 dp: m3.material.io specs); Material grows their touch area
+        // to the car's 76 dp around them (Google Design for Driving).
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Car.target, content = content)
+    }
 }
 
 /**

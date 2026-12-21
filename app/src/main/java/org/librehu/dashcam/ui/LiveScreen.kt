@@ -40,6 +40,8 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -57,14 +59,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -223,7 +223,7 @@ fun LiveScreen(
                 Text(
                     stringResource(R.string.protected_done),
                     color = Color.White,
-                    fontSize = Car.title,
+                    style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                     modifier =
                         Modifier
@@ -269,7 +269,7 @@ fun LiveScreen(
                     Text(
                         stringResource(R.string.live_segment, s / 60, s % 60, cameras.size),
                         color = p.text,
-                        fontSize = Car.body,
+                        style = MaterialTheme.typography.bodyLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -278,7 +278,7 @@ fun LiveScreen(
                     Text(
                         stringResource(R.string.live_estimate, duration(context, it.loopSeconds), gigabytes(it.freeBytes)),
                         color = p.textDim,
-                        fontSize = Car.small,
+                        style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.End,
@@ -344,14 +344,9 @@ private fun Tile(
     val context = LocalContext.current
     val p = CarColors.palette
     DisposableEffect(cam.id) { onDispose { DashcamService.attachPreview(cam.id, null) } }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .clip(cardShape())
-            .background(Color.Black)
-            .carFocus()
-            .clickable(role = Role.Button, onClick = onTap),
-    ) {
+    // The picture of a camera: a Material surface touched to enlarge it or show them all (not a hand-made clickable).
+    Surface(onClick = onTap, modifier = Modifier.fillMaxSize().carFocus(), shape = cardShape(), color = Color.Black) {
+        Box(Modifier.fillMaxSize()) {
         AndroidView(
             factory = { ctx ->
                 SurfaceView(ctx).apply {
@@ -382,12 +377,12 @@ private fun Tile(
             // On the dark veil over the picture whatever the theme: the light orange of the dark palette.
             Box(Modifier.semantics { contentDescription = stateText }) { Dot(if (recording) p.record else Color(0xFFFFB74D), 14.dp) }
             Spacer(Modifier.width(8.dp))
-            Text(cam.name, color = Color.White, fontSize = Car.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(cam.name, color = Color.White, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (recording && status != null && status.fps > 0) {
                 Text(
                     "  ${status.width}×${status.height} · ${status.fps.toInt()} fps",
                     color = Color(0xFFB8C2CF),
-                    fontSize = Car.small,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -412,7 +407,7 @@ private fun Tile(
             Text(
                 context.getString(DashcamService.problemText(status.problem), cam.name),
                 color = Color.White,
-                fontSize = Car.small,
+                style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 modifier =
                     Modifier
@@ -423,6 +418,7 @@ private fun Tile(
                         .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
+    }
     }
 }
 

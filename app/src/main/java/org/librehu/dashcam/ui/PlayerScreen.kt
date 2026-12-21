@@ -8,24 +8,22 @@ import android.media.AudioTrack
 import android.view.SurfaceView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,7 +43,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,13 +69,8 @@ fun PlayerScreen(
 ) {
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Row(Modifier.fillMaxWidth().height(Car.target), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(Car.target).clip(CircleShape).carFocus(CircleShape).clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color.White, modifier = Modifier.size(32.dp))
-            }
-            Text(videoTitle(file), color = Color.White, fontSize = Car.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BackButton(onBack, tint = Color.White)
+            Text(videoTitle(file), color = Color.White, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (file.extension == "avi") MjpegPlayer(file) else ExoVideo(file)
     }
@@ -197,7 +189,7 @@ private fun MjpegPlayer(file: File) {
 @Composable
 private fun Unreadable() {
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.video_unreadable), color = Color.White, fontSize = Car.body, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.video_unreadable), color = Color.White, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -236,6 +228,7 @@ private suspend fun playPcm(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Controls(
     playing: Boolean,
@@ -247,29 +240,30 @@ private fun Controls(
 ) {
     val p = CarColors.palette
     Row(Modifier.fillMaxWidth().height(96.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(Car.target).clip(CircleShape).carFocus(CircleShape).clickable(role = Role.Button, onClick = onPlay),
-            contentAlignment = Alignment.Center,
+        // Play / pause: the player's main key, a filled M3E icon button size M (56 dp), its shape morphing on press.
+        FilledIconButton(
+            onClick = onPlay,
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).carFocus(CircleShape),
         ) {
             Icon(
                 if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
-                tint = Color.White,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
             )
         }
-        Slider(
+        // Position: M3E slider size L (track 56 dp, handle 68 dp).
+        CarSlider(
             value = fraction.coerceIn(0f, 1f),
             onValueChange = onSeek,
-            colors = SliderDefaults.colors(thumbColor = p.accent, activeTrackColor = p.accent),
-            // 76 dp tall: a target for a finger in a moving car (the track alone is a few dp).
-            modifier = Modifier.weight(1f).heightIn(min = Car.target).carFocus(pillShape()).padding(horizontal = 12.dp),
+            valueRange = 0f..1f,
+            modifier = Modifier.weight(1f).carFocus(pillShape()).padding(horizontal = 12.dp),
         )
         // Position and length: « 01:23 / 03:00 ».
         Text(
             String.format(Locale.ROOT, "%02d:%02d / %02d:%02d", seconds / 60, seconds % 60, total / 60, total % 60),
             color = Color.White,
-            fontSize = Car.body,
+            style = MaterialTheme.typography.bodyLarge,
         )
     }
 }

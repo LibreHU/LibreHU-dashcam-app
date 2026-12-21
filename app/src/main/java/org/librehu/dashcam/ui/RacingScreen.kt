@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,17 +26,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -109,15 +109,15 @@ fun RacingScreen(
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Car.gap)) {
         // Speed.
         Column(
-            Modifier.weight(1f).fillMaxHeight().clip(cardShape()).background(p.surface).padding(20.dp),
+            Modifier.weight(1f).fillMaxHeight().background(p.surface, cardShape()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             val shown = kmh?.let { if (unit == SpeedUnit.MPH) it / 1.609344 else it }
-            Text(shown?.roundToInt()?.toString() ?: "--", color = p.text, fontSize = 140.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(if (unit == SpeedUnit.MPH) "mph" else "km/h", color = p.textDim, fontSize = Car.title)
+            Text(shown?.roundToInt()?.toString() ?: "--", color = p.text, style = SpeedNumber, maxLines = 1)
+            Text(if (unit == SpeedUnit.MPH) "mph" else "km/h", color = p.textDim, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(speedSourceLabel(source)), color = p.accent, fontSize = Car.small)
+            Text(stringResource(speedSourceLabel(source)), color = p.accent, style = MaterialTheme.typography.bodySmall)
             if (kmh == null) {
                 // Automatic falls back on the GPS: without a fix, that is what is missing.
                 val reason =
@@ -127,17 +127,17 @@ fun RacingScreen(
                         SpeedSource.CAN -> R.string.status_can_no_data
                         SpeedSource.AUTO -> if (fix == null) R.string.status_gps_no_fix else R.string.status_no_car_data
                     }
-                Text(stringResource(reason), color = p.warning, fontSize = Car.small, textAlign = TextAlign.Center)
+                Text(stringResource(reason), color = p.warning, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
             val maxShown = if (unit == SpeedUnit.MPH) maxSpeed / 1.609344 else maxSpeed
-            Text(stringResource(R.string.racing_max, maxShown.roundToInt()), color = p.textDim, fontSize = Car.small)
+            Text(stringResource(R.string.racing_max, maxShown.roundToInt()), color = p.textDim, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(16.dp))
             // Full screen: « Menu » back to the menu (first key focus); here it leaves « Reset » its whole width.
             MenuButton(Modifier.fillMaxWidth().initialFocus()) { onMenu() }
         }
         // G-force.
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.weight(1f).fillMaxWidth().clip(cardShape()).background(p.surface).padding(12.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth().background(p.surface, cardShape()).padding(12.dp), contentAlignment = Alignment.Center) {
                 GMeter(g.lateral, g.longitudinal, g.valid)
             }
             // Peaks over the full width, the button below: side by side, the button took its whole width first and
@@ -146,9 +146,9 @@ fun RacingScreen(
                 Text(
                     stringResource(R.string.racing_peaks, fmt(peaks.braking), fmt(peaks.accel), fmt(peaks.left), fmt(peaks.right)),
                     color = p.textDim,
-                    fontSize = Car.small,
+                    style = MaterialTheme.typography.bodySmall,
                 )
-                Text(stringResource(gSourceLabel(g.source)), color = p.accent, fontSize = Car.small)
+                Text(stringResource(gSourceLabel(g.source)), color = p.accent, style = MaterialTheme.typography.bodySmall)
             }
             BigButton(stringResource(R.string.racing_reset), Icons.Filled.RestartAlt, p.surfaceHigh, p.text, Modifier.fillMaxWidth()) {
                 GForce.resetPeaks()
@@ -183,10 +183,10 @@ private fun Gauge(
     modifier: Modifier,
 ) {
     val p = CarColors.palette
-    // Read at a glance while driving: 20 sp at least (Car.small); the source is in Settings › Racing, the reason of a
+    // Read at a glance while driving: 20 sp at least (bodySmall); the source is in Settings › Racing, the reason of a
     // missing value here instead.
-    Column(modifier.clip(cardShape()).background(p.surface).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(v.label), color = p.textDim, fontSize = Car.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Column(modifier.background(p.surface, cardShape()).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(v.label), color = p.textDim, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val text =
             when {
                 value == null -> "--"
@@ -194,16 +194,21 @@ private fun Gauge(
                 else -> String.format(Locale.getDefault(), "%.${v.decimals}f", value)
             }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(text, color = p.text, fontSize = 40.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(" " + v.unit, color = p.textDim, fontSize = Car.small, maxLines = 1)
+            Text(text, color = p.text, style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1)
+            Text(" " + v.unit, color = p.textDim, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
         val f = ((value ?: 0.0) / v.max).toFloat().coerceIn(0f, 1f)
-        Box(Modifier.fillMaxWidth().height(8.dp).clip(pillShape()).background(p.surfaceHigh)) {
-            Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(pillShape()).background(if (f > 0.9f) p.record else p.accent))
-        }
+        // The value against its maximum: the M3E determinate linear progress indicator (gap and stop indicator of the
+        // spec), not a hand-made bar.
+        LinearProgressIndicator(
+            progress = { f },
+            modifier = Modifier.fillMaxWidth(),
+            color = if (f > 0.9f) p.record else p.accent,
+            trackColor = p.surfaceHigh,
+        )
         // Two lines: the reason must be readable (« Aucune donnée de LibreHU-service » does not fit on one).
         // Three lines: « Aucune donnée de LibreHU-service » was cut on two in a gauge a third of the screen wide.
-        if (missing != null) Text(stringResource(missing), color = p.warning, fontSize = Car.small, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (missing != null) Text(stringResource(missing), color = p.warning, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -238,7 +243,7 @@ private fun GMeter(
     }
     val total = kotlin.math.sqrt(lateral * lateral + longitudinal * longitudinal)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
-        Text(String.format(Locale.getDefault(), "%.2f g", total), color = p.text, fontSize = Car.title, fontWeight = FontWeight.Bold)
+        Text(String.format(Locale.getDefault(), "%.2f g", total), color = p.text, style = MaterialTheme.typography.titleLargeEmphasized)
     }
 }
 
@@ -264,3 +269,10 @@ fun gSourceLabel(s: GSource): Int =
         GSource.EXTERNAL -> R.string.g_external
         GSource.COMPUTED -> R.string.g_computed
     }
+
+/**
+ * The speed, the one M3E editorial treatment of the screen (m3.material.io Typography > Editorial treatments: a big
+ * text-led moment, one style per page, kept as a token): the theme's emphasized display style at 140 sp.
+ */
+private val SpeedNumber: TextStyle
+    @Composable get() = MaterialTheme.typography.displayLargeEmphasized.copy(fontSize = 140.sp, lineHeight = 140.sp)
