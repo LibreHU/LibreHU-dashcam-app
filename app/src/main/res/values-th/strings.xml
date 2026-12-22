@@ -3,7 +3,6 @@
     <string name="tab_live">สด</string>
     <string name="tab_videos">วิดีโอ</string>
     <string name="tab_racing">เรซซิ่ง</string>
-    <string name="tab_settings">การตั้งค่า</string>
     <string name="record">บันทึก</string>
     <string name="stop">หยุด</string>
     <string name="protect">ป้องกัน</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ วนบันทึก %1$s · ว่าง %2$s GB</string>
     <string name="duration_hm">%1$d ชม. %2$02d นาที</string>
     <string name="duration_m">%1$d นาที</string>
-    <string name="videos_summary">วิดีโอ %1$d รายการ ป้องกัน %2$d · ว่าง %3$s GB</string>
+    <string name="videos_summary">วิดีโอ: %1$d · ที่ป้องกัน: %2$d · ว่าง %3$s GB</string>
     <string name="no_videos">ยังไม่มีวิดีโอ</string>
     <string name="filter_all">ทั้งหมด</string>
     <string name="filter_protected">ที่ป้องกัน</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d นาที</string>
     <string name="about">เกี่ยวกับ</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">เวอร์ชัน %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 ผู้ร่วมพัฒนา LibreHU</string>
+    <string name="info_licence">ซอฟต์แวร์เสรี: คุณแบ่งปันและแก้ไขได้ภายใต้ GNU Affero General Public License รุ่น 3 หรือ (ตามที่คุณเลือก) รุ่นใดก็ได้ที่ใหม่กว่า พร้อมข้อกำหนดเพิ่มเติมตามมาตรา 7: คงข้อความ “Based on LibreHU” ไว้ และระบุว่ารุ่นที่แก้ไขเป็นรุ่นที่แก้ไขแล้ว ผู้ที่เผยแพร่รุ่นที่แก้ไข หรือให้ผู้อื่นใช้งานจากระยะไกล ต้องให้ซอร์สโค้ดฉบับสมบูรณ์ภายใต้สัญญาอนุญาตเดียวกัน ไม่มีการรับประกันเท่าที่กฎหมายอนุญาต (มาตรา 15 และ 16)</string>
+    <string name="info_source">ซอร์สโค้ด: %1$s</string>
+    <string name="info_contact">ติดต่อ: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">ข้อกำหนดเพิ่มเติม</string>
+    <string name="info_others">โค้ด ทรัพยากร และข้อมูลจากโครงการอื่น</string>
+    <string name="info_others_hint">แตะรายการเพื่ออ่านสัญญาอนุญาต</string>
+    <string name="info_close">ปิด</string>
     <string name="set_cameras">กล้อง</string>
     <string name="cameras_hint">กล้องที่เปิดอยู่ทั้งหมดบันทึกพร้อมกัน</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: ยังไม่มีสัญญาณ</string>
     <string name="status_obd_no_data">OBD-II: ไม่มีข้อมูล</string>
     <string name="status_can_no_data">CAN: ไม่มีข้อมูล</string>
+    <string name="gauge_no_data">ไม่มีข้อมูล</string>
     <string name="status_no_car_data">ไม่มีข้อมูลจาก LibreHU-service</string>
     <string name="video_unreadable">อ่านวิดีโอนี้ไม่ได้ (ไฟล์ไม่สมบูรณ์หรือเสียหาย)</string>
     <string name="camera_searching">กำลังค้นหากล้อง…</string>
@@ -230,10 +240,12 @@
         <item quantity="other">กำลังบันทึก: กล้อง %d ตัว</item>
     </plurals>
     <string name="videos_go_live">เปิดภาพสด</string>
-    <string name="search_hint">ค้นหาการตั้งค่าหรือเมนู</string>
+    <string name="search_hint">ค้นหาการตั้งค่า</string>
     <string name="search_clear">ล้าง</string>
     <string name="search_empty">ไม่พบอะไร</string>
     <string name="menu">เมนู</string>
     <string name="racing_settings">การตั้งค่า Racing</string>
     <string name="state_stopped">ไม่ได้บันทึก</string>
+    <string name="ui_more">รายละเอียดเพิ่มเติม</string>
+    <string name="ui_less">ซ่อนรายละเอียด</string>
 </resources>

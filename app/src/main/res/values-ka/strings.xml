@@ -3,7 +3,6 @@
     <string name="tab_live">პირდაპირ</string>
     <string name="tab_videos">ვიდეოები</string>
     <string name="tab_racing">რეისინგი</string>
-    <string name="tab_settings">პარამეტრები</string>
     <string name="record">ჩაწერა</string>
     <string name="stop">შეჩერება</string>
     <string name="protect">დაცვა</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s ციკლი · თავისუფალია %2$s GB</string>
     <string name="duration_hm">%1$d სთ %2$02d წთ</string>
     <string name="duration_m">%1$d წთ</string>
-    <string name="videos_summary">ვიდეო: %1$d, დაცული: %2$d · თავისუფალია %3$s GB</string>
+    <string name="videos_summary">ვიდეოები: %1$d · დაცული: %2$d · თავისუფალია %3$s GB</string>
     <string name="no_videos">ვიდეო ჯერ არ არის</string>
     <string name="filter_all">ყველა</string>
     <string name="filter_protected">დაცული</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d წთ</string>
     <string name="about">შესახებ</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">ვერსია %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 LibreHU-ის მონაწილეები.</string>
+    <string name="info_licence">თავისუფალი პროგრამა: შეგიძლიათ გააზიაროთ და შეცვალოთ GNU Affero General Public License-ის მე-3 ან (თქვენი არჩევით) ნებისმიერი უფრო ახალი ვერსიით, მისი მე-7 ნაწილის დამატებითი პირობებით: შეინარჩუნეთ წარწერა “Based on LibreHU” და შეცვლილი ვერსია მონიშნეთ შეცვლილად. ვინც შეცვლილ ვერსიას ავრცელებს ან დისტანციურად გამოყენების საშუალებას იძლევა, ვალდებულია მისი სრული საწყისი კოდი იმავე ლიცენზიით მისცეს. გარანტიის გარეშე, კანონით დაშვებულ ფარგლებში (ნაწილები 15 და 16).</string>
+    <string name="info_source">საწყისი კოდი: %1$s</string>
+    <string name="info_contact">კონტაქტი: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">დამატებითი პირობები</string>
+    <string name="info_others">სხვა პროექტების კოდი, რესურსები და მონაცემები</string>
+    <string name="info_others_hint">შეეხეთ ერთ-ერთს მისი ლიცენზიის წასაკითხად.</string>
+    <string name="info_close">დახურვა</string>
     <string name="set_cameras">კამერები</string>
     <string name="cameras_hint">ყველა ჩართული კამერა ერთდროულად იწერს.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: სიგნალი ჯერ არ არის</string>
     <string name="status_obd_no_data">OBD-II: მონაცემები არ არის</string>
     <string name="status_can_no_data">CAN: მონაცემები არ არის</string>
+    <string name="gauge_no_data">Მონაცემები არ არის</string>
     <string name="status_no_car_data">LibreHU-service-დან მონაცემები არ არის</string>
     <string name="video_unreadable">ამ ვიდეოს წაკითხვა ვერ ხერხდება (ფაილი არასრული ან დაზიანებულია).</string>
     <string name="camera_searching">კამერების ძიება…</string>
@@ -235,10 +245,12 @@
         <item quantity="other">ჩაწერა: %d კამერა</item>
     </plurals>
     <string name="videos_go_live">პირდაპირის გახსნა</string>
-    <string name="search_hint">პარამეტრის ან მენიუს ძიება</string>
+    <string name="search_hint">ძიება</string>
     <string name="search_clear">გასუფთავება</string>
     <string name="search_empty">ვერაფერი მოიძებნა</string>
     <string name="menu">მენიუ</string>
     <string name="racing_settings">Racing-ის პარამეტრები</string>
     <string name="state_stopped">არ იწერს</string>
+    <string name="ui_more">მეტი დეტალი</string>
+    <string name="ui_less">ნაკლები დეტალი</string>
 </resources>

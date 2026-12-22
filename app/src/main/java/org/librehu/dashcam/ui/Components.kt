@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /*
  * Material 3 Expressive kit of the dashcam (beta = M3E, 21/12/2026). Every control is a material3 component at a
@@ -207,7 +209,7 @@ fun LinkRow(
         colors = rowColors(),
         contentPadding = ROW_PADDING,
     ) {
-        Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -227,7 +229,7 @@ fun InfoRow(
         colors = rowColors(),
         contentPadding = ROW_PADDING,
     ) {
-        Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -255,7 +257,7 @@ fun SwitchRow(
         colors = rowColors(),
         contentPadding = ROW_PADDING,
     ) {
-        Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -273,7 +275,7 @@ fun CardBlock(
 
 /**
  * A title and one choice: [Choices] in a block. Connected button group (M3E, size M) for 4 choices at most that fit
- * on one line, a drop-down list otherwise (control 25 of librehu-ui-checklist).
+ * on one line, a drop-down list otherwise.
  */
 @Composable
 fun <T> ChoiceRow(
@@ -403,7 +405,9 @@ fun BigButton(
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)))
         Spacer(Modifier.width(12.dp))
-        Text(label, style = ButtonDefaults.textStyleFor(size), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val style = ButtonDefaults.textStyleFor(size)
+        // Smaller, then on two lines, rather than cut on a phone with a large font (a single word stays on one line).
+        Text(label, style = style, maxLines = if (' ' in label) 2 else 1, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = style.fontSize))
     }
 }
 
@@ -417,7 +421,7 @@ fun MessageCard(
     onAction: () -> Unit = {},
 ) {
     val p = CarColors.palette
-    CardBlock(modifier, padding = PaddingValues(32.dp)) {
+    CardBlock(modifier, padding = PaddingValues(24.dp)) {
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,

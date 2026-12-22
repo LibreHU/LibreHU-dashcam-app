@@ -3,7 +3,6 @@
     <string name="tab_live">Наживо</string>
     <string name="tab_videos">Відео</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Налаштування</string>
     <string name="record">Записувати</string>
     <string name="stop">Стоп</string>
     <string name="protect">Захистити</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s циклу · вільно %2$s ГБ</string>
     <string name="duration_hm">%1$d год %2$02d хв</string>
     <string name="duration_m">%1$d хв</string>
-    <string name="videos_summary">Відео: %1$d, захищено: %2$d · вільно %3$s ГБ</string>
+    <string name="videos_summary">Відео: %1$d · Захищені: %2$d · вільно %3$s ГБ</string>
     <string name="no_videos">Відео поки немає</string>
     <string name="filter_all">Усі</string>
     <string name="filter_protected">Захищені</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d ГБ</string>
     <string name="minutes">%1$d хв</string>
     <string name="about">Про застосунок</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Версія %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 учасники проєкту LibreHU.</string>
+    <string name="info_licence">Вільне ПЗ: його можна поширювати та змінювати на умовах GNU Affero General Public License версії 3 або (на ваш вибір) будь-якої пізнішої, з додатковими умовами її розділу 7: зберігати позначку “Based on LibreHU” і позначати змінену версію як змінену. Хто поширює змінену версію або дає користуватися нею віддалено, мусить надати її повний вихідний код на тих самих умовах. Без гарантій у межах, дозволених законом (розділи 15 і 16).</string>
+    <string name="info_source">Вихідний код: %1$s</string>
+    <string name="info_contact">Контакт: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Додаткові умови</string>
+    <string name="info_others">Код, ресурси й дані інших проєктів</string>
+    <string name="info_others_hint">Торкніться, щоб прочитати ліцензію.</string>
+    <string name="info_close">Закрити</string>
     <string name="set_cameras">Камери</string>
     <string name="cameras_hint">Усі увімкнені камери записують одночасно.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: сигналу ще немає</string>
     <string name="status_obd_no_data">OBD-II: немає даних</string>
     <string name="status_can_no_data">CAN: немає даних</string>
+    <string name="gauge_no_data">Немає даних</string>
     <string name="status_no_car_data">Немає даних від LibreHU-service</string>
     <string name="video_unreadable">Це відео не вдається прочитати (файл неповний або пошкоджений).</string>
     <string name="camera_searching">Пошук камер…</string>
@@ -245,10 +255,12 @@
         <item quantity="other">Запис: %d камери</item>
     </plurals>
     <string name="videos_go_live">Відкрити «Наживо»</string>
-    <string name="search_hint">Пошук налаштування чи меню</string>
+    <string name="search_hint">Пошук налаштувань</string>
     <string name="search_clear">Очистити</string>
     <string name="search_empty">Нічого не знайдено</string>
     <string name="menu">Меню</string>
     <string name="racing_settings">Налаштування Racing</string>
     <string name="state_stopped">Запис не йде</string>
+    <string name="ui_more">Докладніше</string>
+    <string name="ui_less">Згорнути</string>
 </resources>

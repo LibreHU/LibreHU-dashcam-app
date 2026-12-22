@@ -18,7 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.Videocam
@@ -28,7 +30,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,7 +92,7 @@ private fun reload(context: Context) {
 /** Said on the pages whose changes restart the recording, while it runs. */
 @Composable
 private fun ReloadNotice() {
-    val recording = DashcamService.state.collectAsState().value.recording
+    val recording = DashcamService.state.collectAsStateWithLifecycle().value.recording
     if (recording) {
         Text(stringResource(R.string.reload_notice), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
     }
@@ -121,7 +123,7 @@ fun CamerasPage(
     val context = LocalContext.current
     val s = remember { Settings(context) }
     val cams = remember { s.cameras }
-    val statuses by DashcamService.cameraStatus.collectAsState()
+    val statuses by DashcamService.cameraStatus.collectAsStateWithLifecycle()
     Page(stringResource(R.string.set_cameras), onBack) {
         Text(stringResource(R.string.cameras_hint), color = CarColors.palette.textDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
         cams.forEach { c ->
@@ -205,7 +207,8 @@ fun AddCameraPage(
                 onAdded(id)
             }
         }
-        LinkRow(stringResource(R.string.refresh), null, null, chevron = false) { refresh++ }
+        val c = MaterialTheme.colorScheme
+        BigButton(stringResource(R.string.refresh), Icons.Filled.Refresh, c.secondaryContainer, c.onSecondaryContainer, Modifier.padding(top = 8.dp), SIZE_M) { refresh++ }
     }
 }
 
@@ -266,12 +269,14 @@ fun CameraPage(
             SwitchRow(stringResource(R.string.camera_mirror), cam.mirror) { save(cam.copy(mirror = it)) }
         }
         SwitchRow(stringResource(R.string.camera_audio), cam.audio) { save(cam.copy(audio = it)) }
-        LinkRow(
+        val p = CarColors.palette
+        BigButton(
             stringResource(if (armed) R.string.camera_delete_confirm else R.string.camera_delete),
-            null,
-            null,
-            if (armed) CarColors.palette.warning else CarColors.palette.text,
-            chevron = false,
+            Icons.Filled.Delete,
+            if (armed) p.recordButton else MaterialTheme.colorScheme.errorContainer,
+            if (armed) p.onRecordButton else MaterialTheme.colorScheme.onErrorContainer,
+            Modifier.padding(top = 8.dp),
+            SIZE_M,
         ) {
             if (armed) {
                 s.removeCamera(cam.id)
@@ -481,17 +486,12 @@ fun SoundPage(onBack: (() -> Unit)?) {
     var mic by remember { mutableStateOf(s.mic) }
     var usbName by remember { mutableStateOf(s.usbMic) }
     val usb = remember { AudioHub.usbInputs(context).mapNotNull { it.productName?.toString() }.distinct() }
-    val inUse by AudioHub.device.collectAsState()
-    val error by AudioHub.error.collectAsState()
+    val inUse by AudioHub.device.collectAsStateWithLifecycle()
+    val error by AudioHub.error.collectAsStateWithLifecycle()
     val askMic = rememberPermissionAsker(arrayOf(android.Manifest.permission.RECORD_AUDIO), android.Manifest.permission.RECORD_AUDIO)
     // Re-read when coming back from the system dialog or Android's settings.
     var micTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000)
-            micTick++
-        }
-    }
+    Every(1000) { micTick++ }
     val micAllowed = micTick >= 0 && AudioHub.allowed(context)
     Page(stringResource(R.string.set_sound), onBack) {
         ReloadNotice()
@@ -550,7 +550,7 @@ fun StartupPage(onBack: (() -> Unit)?) {
     var screenOff by remember { mutableStateOf(s.recordScreenOff) }
     var root by remember { mutableStateOf(s.keepAliveRoot) }
     var toasts by remember { mutableStateOf(s.toasts) }
-    val service = CarLink.acc.collectAsState().value
+    val service = CarLink.acc.collectAsStateWithLifecycle().value
     val qb = remember { KeepAlive.inQuickBootList(context) }
     Page(stringResource(R.string.set_startup), onBack) {
         SwitchRow(stringResource(R.string.set_acc), acc, stringResource(if (service == null) R.string.set_acc_no_service else R.string.set_acc_sub)) {
@@ -584,7 +584,7 @@ fun StartupPage(onBack: (() -> Unit)?) {
             s.keepAliveRoot = it
             if (it) KeepAlive.applyRoot(context)
         }
-        if (qb == false) Text(stringResource(R.string.qb_missing), color = CarColors.palette.warning, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp))
+        if (qb == false) LongText(stringResource(R.string.qb_missing), CarColors.palette.warning)
         SwitchRow(stringResource(R.string.set_toasts), toasts) {
             toasts = it
             s.toasts = it

@@ -1,7 +1,10 @@
 package org.librehu.dashcam.uvc
 
 import android.util.Log
+import org.librehu.dashcam.Su
 import java.io.File
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 /** A USB camera: [id] = `uvc:<USB port>` (stable while it stays on the same port), its V4L2 node and name. */
 data class UvcDevice(
@@ -56,14 +59,45 @@ object UvcCameras {
     }
 }
 
-/** Minimal `su -c` runner (KernelSU, Magisk or SuperSU). */
+/**
+ * Runs a command as root, whatever the root of the unit ([Su]: KernelSU, Magisk, SuperSU, or the old su of some stock
+ * ROMs). The root manager may show a prompt: a minute at most, and stopping the recording (thread interrupted) ends the
+ * wait at once.
+ */
 object Root {
-    fun run(command: String): Boolean =
-        try {
-            val p = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
-            p.inputStream.bufferedReader().readText()
-            p.waitFor() == 0
+    private const val TIMEOUT_S = 60L
+
+    fun run(command: String): Boolean {
+        val (exit, output) = exec(command) ?: return false
+        if (exit == 0) return true
+        // The old su refused « -c » before running anything: once more in its form.
+        return Su.refused(output) && exec(command)?.first == 0
+    }
+
+    private fun exec(command: String): Pair<Int, String>? {
+        val p =
+            try {
+                ProcessBuilder(*Su.argv(command)).redirectErrorStream(true).start()
+            } catch (_: Exception) {
+                return null
+            }
+        return try {
+            p.outputStream.close()
+            val text = StringBuffer()
+            val reader = thread(isDaemon = true) { runCatching { text.append(p.inputStream.bufferedReader().readText()) } }
+            if (p.waitFor(TIMEOUT_S, TimeUnit.SECONDS)) {
+                reader.join(1000)
+                p.exitValue() to text.toString()
+            } else {
+                null
+            }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
         } catch (_: Exception) {
-            false
+            null
+        } finally {
+            p.destroy()
         }
+    }
 }

@@ -10,6 +10,7 @@
 #include <jni.h>
 #include <linux/videodev2.h>
 #include <poll.h>
+#include <pthread.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -31,6 +32,30 @@ struct stream {
 };
 
 static struct stream streams[MAX_STREAMS];
+
+/* Two USB cameras start together, each on its own thread: a place is taken (fd = RESERVED) before the slow open(). */
+#define RESERVED (-1)
+static pthread_mutex_t places = PTHREAD_MUTEX_INITIALIZER;
+
+static struct stream *reserve(void) {
+    struct stream *s = NULL;
+    pthread_mutex_lock(&places);
+    for (int i = 0; i < MAX_STREAMS && !s; i++) {
+        if (streams[i].fd == 0) {
+            s = &streams[i];
+            memset(s, 0, sizeof(*s));
+            s->fd = RESERVED;
+        }
+    }
+    pthread_mutex_unlock(&places);
+    return s;
+}
+
+static void give_back(struct stream *s) {
+    pthread_mutex_lock(&places);
+    memset(s, 0, sizeof(*s));
+    pthread_mutex_unlock(&places);
+}
 
 static int xioctl(int fd, unsigned long request, void *arg) {
     int r;
@@ -54,25 +79,22 @@ static void release(struct stream *s) {
         if (s->start[i] && s->start[i] != MAP_FAILED) munmap(s->start[i], s->length[i]);
     }
     close(s->fd);
-    memset(s, 0, sizeof(*s));
+    give_back(s);
 }
 
 /* Opens [path] at about width x height and fps: MJPEG, else YUYV. Returns the fd, or -errno. */
 JNIEXPORT jint JNICALL JNI_FN(open)(JNIEnv *env, jclass clazz, jstring jpath, jint width, jint height, jint fps) {
     (void) clazz;
-    struct stream *s = NULL;
-    for (int i = 0; i < MAX_STREAMS; i++) {
-        if (streams[i].fd <= 0) {
-            s = &streams[i];
-            break;
-        }
-    }
-    if (!s) return -EMFILE;
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);
-    int fd = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
+    if (!path) return -ENOMEM;
+    struct stream *s = reserve();
+    int fd = s ? open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC) : -1;
+    int failed = s ? errno : EMFILE;
     (*env)->ReleaseStringUTFChars(env, jpath, path);
-    if (fd < 0) return -errno;
-    memset(s, 0, sizeof(*s));
+    if (fd < 0) {
+        if (s) give_back(s);
+        return -failed;
+    }
     s->fd = fd;
 
     struct v4l2_capability cap;
@@ -195,10 +217,13 @@ JNIEXPORT jint JNICALL JNI_FN(read)(JNIEnv *env, jclass clazz, jint fd, jbyteArr
     b.memory = V4L2_MEMORY_MMAP;
     if (xioctl(fd, VIDIOC_DQBUF, &b) < 0) return errno == EAGAIN ? -EAGAIN : -errno;
     int result = 0;
+    if (b.index >= (uint32_t) s->count) return -EIO;
     const uint8_t *data = s->start[b.index];
     if (s->format == V4L2_PIX_FMT_MJPEG) {
         jsize cap = (*env)->GetArrayLength(env, jpeg);
-        if ((jsize) b.bytesused > cap) {
+        if (b.bytesused > s->length[b.index]) {
+            result = -EIO;
+        } else if ((jsize) b.bytesused > cap) {
             result = -ENOSPC;
         } else {
             (*env)->SetByteArrayRegion(env, jpeg, 0, (jsize) b.bytesused, (const jbyte *) data);
@@ -209,6 +234,8 @@ JNIEXPORT jint JNICALL JNI_FN(read)(JNIEnv *env, jclass clazz, jint fd, jbyteArr
         void *pixels = NULL;
         if (AndroidBitmap_getInfo(env, bitmap, &info) == 0 && info.format == ANDROID_BITMAP_FORMAT_RGBA_8888 &&
             (int) info.width == s->width && (int) info.height == s->height &&
+            /* The whole picture must be in the buffer (a camera with padded lines or an odd width would be read past it). */
+            s->width % 2 == 0 && s->length[b.index] >= (size_t) s->width * s->height * 2 &&
             AndroidBitmap_lockPixels(env, bitmap, &pixels) == 0) {
             /* YUYV (YUV 4:2:2, BT.601): Y0 U Y1 V for two pixels. */
             for (int y = 0; y < s->height; y++) {

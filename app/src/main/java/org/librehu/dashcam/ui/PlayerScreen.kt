@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,19 +48,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.librehu.dashcam.R
 import org.librehu.dashcam.record.MjpegAviReader
-import java.io.File
-import java.util.Locale
 
 /** Plays a video: MPEG-TS / MP4 with Media3 ExoPlayer (seekable, sound), MJPEG AVI with our own reader. */
 @Composable
@@ -79,12 +82,13 @@ fun PlayerScreen(
 @Composable
 private fun ExoVideo(file: File) {
     val context = LocalContext.current
-    val player = remember { ExoPlayer.Builder(context).build() }
+    // One player per file: it is released with it.
+    val player = remember(file) { ExoPlayer.Builder(context).build() }
     var playing by remember { mutableStateOf(true) }
     var position by remember { mutableLongStateOf(0L) }
     var length by remember { mutableLongStateOf(0L) }
     var failed by remember { mutableStateOf(false) }
-    DisposableEffect(file) {
+    DisposableEffect(player) {
         player.setMediaItem(MediaItem.fromUri(android.net.Uri.fromFile(file)))
         player.prepare()
         player.playWhenReady = true
@@ -104,13 +108,12 @@ private fun ExoVideo(file: File) {
             player.release()
         }
     }
-    LaunchedEffect(player) {
-        while (isActive) {
-            position = player.currentPosition
-            length = player.duration.coerceAtLeast(0)
-            delay(250)
-        }
+    Every(250, player) {
+        position = player.currentPosition
+        length = player.duration.coerceAtLeast(0)
     }
+    // Another app on the screen: no sound of a video nobody sees.
+    LifecycleStartEffect(player) { onStopOrDispose { player.pause() } }
     if (failed) {
         Unreadable()
         return
@@ -140,15 +143,24 @@ private fun MjpegPlayer(file: File) {
     var playing by remember { mutableStateOf(true) }
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     var seekTo by remember { mutableFloatStateOf(-1f) }
-    val buffer = remember { arrayOf(ByteArray(1 shl 20)) }
-    LaunchedEffect(index) {
-        bitmap =
-            withContext(Dispatchers.IO) {
-                val (b, n) = reader.frame(index, buffer[0])
-                buffer[0] = b
-                BitmapFactory.decodeByteArray(b, 0, n)
-            } ?: bitmap
+    // One picture at a time, always the latest asked for. Never cancelled by the next one: with a big picture, slower to
+    // decode than the video's frame time, no picture ever came out (and two decodes shared the buffer).
+    LaunchedEffect(reader) {
+        var buffer = ByteArray(1 shl 20)
+        snapshotFlow { index }.conflate().collect { i ->
+            val picture =
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val (b, n) = reader.frame(i, buffer)
+                        buffer = b
+                        BitmapFactory.decodeByteArray(b, 0, n)
+                    }.getOrNull()
+                }
+            if (picture != null) bitmap = picture
+        }
     }
+    // Another app on the screen: paused, no sound of a video nobody sees.
+    LifecycleStartEffect(reader) { onStopOrDispose { playing = false } }
     LaunchedEffect(playing, seekTo) {
         if (!playing) return@LaunchedEffect
         val frameMs = (1000.0 / reader.fps).toLong().coerceIn(10, 1000)

@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -46,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -80,7 +82,6 @@ import org.librehu.dashcam.record.CamState
 import org.librehu.dashcam.record.CamStatus
 import org.librehu.dashcam.storage.SegmentStore
 import org.librehu.dashcam.storage.StorageEstimate
-import kotlin.math.ceil
 
 /** Free space and hours of loop the volume holds with the cameras set up. */
 data class Estimate(
@@ -168,8 +169,8 @@ fun LiveScreen(
     val context = LocalContext.current
     val p = CarColors.palette
     val settings = remember { Settings(context) }
-    val state by DashcamService.state.collectAsState()
-    val statuses by DashcamService.cameraStatus.collectAsState()
+    val state by DashcamService.state.collectAsStateWithLifecycle()
+    val statuses by DashcamService.cameraStatus.collectAsStateWithLifecycle()
     val cameras = remember(state.recording) { settings.cameras.filter { it.enabled } }
     var focused by remember { mutableStateOf<String?>(null) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -186,18 +187,8 @@ fun LiveScreen(
     val askPermissions = rememberPermissionAsker(wantedPermissions(), Manifest.permission.CAMERA)
     // Single camera shown: Back returns to the grid.
     BackHandler(enabled = focused != null) { focused = null }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
-    LaunchedEffect(cameras) {
-        while (true) {
-            est = withContext(Dispatchers.IO) { estimate(context, settings, cameras) }
-            delay(10_000)
-        }
-    }
+    Every(1000) { now = System.currentTimeMillis() }
+    Every(10_000, cameras) { est = withContext(Dispatchers.IO) { estimate(context, settings, cameras) } }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             // `now` changes every second: a permission given in Android's settings shows up here without a restart.
@@ -270,11 +261,13 @@ fun LiveScreen(
                         stringResource(R.string.live_segment, s / 60, s % 60, cameras.size),
                         color = p.text,
                         style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
                     )
                 }
-                est?.let {
+                // « Tap again to stop » is wide: the estimate leaves its room to the length of the clip.
+                est?.takeUnless { stopArmed }?.let {
                     Text(
                         stringResource(R.string.live_estimate, duration(context, it.loopSeconds), gigabytes(it.freeBytes)),
                         color = p.textDim,
@@ -346,7 +339,9 @@ private fun Tile(
     DisposableEffect(cam.id) { onDispose { DashcamService.attachPreview(cam.id, null) } }
     // The picture of a camera: a Material surface touched to enlarge it or show them all (not a hand-made clickable).
     Surface(onClick = onTap, modifier = Modifier.fillMaxSize().carFocus(), shape = cardShape(), color = Color.Black) {
-        Box(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A narrow tile (two cameras side by side on a phone): the icon goes to the bottom, the name keeps the width.
+        val narrow = maxWidth < 240.dp
         AndroidView(
             factory = { ctx ->
                 SurfaceView(ctx).apply {
@@ -369,7 +364,8 @@ private fun Tile(
             modifier = Modifier.fillMaxSize(),
         )
         Row(
-            Modifier.align(Alignment.TopStart).padding(10.dp).clip(cardShape()).background(Color(0xB0000000)).padding(horizontal = 12.dp, vertical = 6.dp),
+            // Never under the enlarge icon at the other end (32 dp and its margins).
+            Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = if (showToggle && !narrow) 60.dp else 10.dp).clip(cardShape()).background(Color(0xB0000000)).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val recording = status?.state == CamState.RECORDING
@@ -395,7 +391,7 @@ private fun Tile(
                 tint = Color.White,
                 modifier =
                     Modifier
-                        .align(Alignment.TopEnd)
+                        .align(if (narrow) Alignment.BottomEnd else Alignment.TopEnd)
                         .padding(10.dp)
                         .clip(cardShape())
                         .background(Color(0xB0000000))

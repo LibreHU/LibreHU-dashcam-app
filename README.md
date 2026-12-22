@@ -65,7 +65,8 @@ de [LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app) (émulateur And
   sombre la nuit (phares) et couleur d'accent de LibreHU Launcher. Menu à gauche avec la **recherche** et les
   catégories, page à droite ; Direct et Racing en plein écran avec un bouton « Menu » ; sur un téléphone, une seule
   colonne. Cibles de 76 dp et plus, texte de 24 sp (rien sous 20 sp), focus visible et de départ pour les touches du
-  volant ; **20 langues**. Les styles usine / LHU-Link du launcher ne s'appliquent plus à l'appli (comme au service).
+  volant ; **20 langues**. Toutes les teintes viennent de la couleur choisie dans le launcher (couleur personnalisée
+  comprise, contraste des textes d'au moins 4,5:1) ; ses styles (usine, LHU-Link, rétro) ne changent que le launcher.
 
 Les vidéos sont dans `Android/data/org.librehu.dashcam/files/DashCam/` du stockage choisi (interne, carte SD ou
 clé USB) : pas de permission de stockage nécessaire.

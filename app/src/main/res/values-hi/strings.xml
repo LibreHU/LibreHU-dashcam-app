@@ -3,7 +3,6 @@
     <string name="tab_live">लाइव</string>
     <string name="tab_videos">वीडियो</string>
     <string name="tab_racing">रेसिंग</string>
-    <string name="tab_settings">सेटिंग</string>
     <string name="record">रिकॉर्ड करें</string>
     <string name="stop">रोकें</string>
     <string name="protect">सुरक्षित करें</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s लूप · %2$s GB खाली</string>
     <string name="duration_hm">%1$d घं %2$02d मि</string>
     <string name="duration_m">%1$d मि</string>
-    <string name="videos_summary">%1$d वीडियो, %2$d सुरक्षित · %3$s GB खाली</string>
+    <string name="videos_summary">वीडियो: %1$d · सुरक्षित: %2$d · %3$s GB खाली</string>
     <string name="no_videos">अभी कोई वीडियो नहीं</string>
     <string name="filter_all">सभी</string>
     <string name="filter_protected">सुरक्षित</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d मि</string>
     <string name="about">जानकारी</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">संस्करण %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 LibreHU के योगदानकर्ता।</string>
+    <string name="info_licence">फ़्री सॉफ़्टवेयर: आप इसे GNU Affero General Public License संस्करण 3 या (अपनी पसंद से) किसी बाद के संस्करण के तहत साझा और संशोधित कर सकते हैं, इसकी धारा 7 की अतिरिक्त शर्तों के साथ: “Based on LibreHU” सूचना बनाए रखें और संशोधित संस्करण को संशोधित के रूप में चिह्नित करें। जो संशोधित संस्करण वितरित करता है या उसे दूर से उपयोग करने देता है, उसे उसी लाइसेंस के तहत पूरा सोर्स कोड देना होगा। कानून द्वारा अनुमत सीमा तक कोई वारंटी नहीं (धारा 15 और 16)।</string>
+    <string name="info_source">सोर्स कोड: %1$s</string>
+    <string name="info_contact">संपर्क: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">अतिरिक्त शर्तें</string>
+    <string name="info_others">दूसरी परियोजनाओं का कोड, संसाधन और डेटा</string>
+    <string name="info_others_hint">लाइसेंस पढ़ने के लिए किसी एक पर टैप करें।</string>
+    <string name="info_close">बंद करें</string>
     <string name="set_cameras">कैमरे</string>
     <string name="cameras_hint">चालू सभी कैमरे एक साथ रिकॉर्ड करते हैं।</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: अभी सिग्नल नहीं</string>
     <string name="status_obd_no_data">OBD-II: कोई डेटा नहीं</string>
     <string name="status_can_no_data">CAN: कोई डेटा नहीं</string>
+    <string name="gauge_no_data">कोई डेटा नहीं</string>
     <string name="status_no_car_data">LibreHU-service से कोई डेटा नहीं</string>
     <string name="video_unreadable">यह वीडियो पढ़ा नहीं जा सकता (फ़ाइल अधूरी या ख़राब है)।</string>
     <string name="camera_searching">कैमरे खोजे जा रहे हैं…</string>
@@ -235,10 +245,12 @@
         <item quantity="other">रिकॉर्डिंग: %d कैमरे</item>
     </plurals>
     <string name="videos_go_live">लाइव खोलें</string>
-    <string name="search_hint">कोई सेटिंग या मेनू खोजें</string>
+    <string name="search_hint">सेटिंग खोजें</string>
     <string name="search_clear">साफ़ करें</string>
     <string name="search_empty">कुछ नहीं मिला</string>
     <string name="menu">मेनू</string>
     <string name="racing_settings">Racing सेटिंग्स</string>
     <string name="state_stopped">रिकॉर्ड नहीं हो रहा</string>
+    <string name="ui_more">अधिक जानकारी</string>
+    <string name="ui_less">कम जानकारी</string>
 </resources>

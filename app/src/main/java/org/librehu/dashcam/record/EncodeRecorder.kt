@@ -17,6 +17,7 @@ import android.opengl.EGLSurface
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.util.Range
 import android.util.Size
 import android.view.Surface
@@ -100,6 +101,10 @@ class EncodeRecorder(
         gl?.post { setPreview(surface) }
     }
 
+    /** When the camera last sent a picture (Camera2). */
+    @Volatile
+    private var pictureAt = 0L
+
     override fun interruptSession() {
         ended.countDown()
     }
@@ -132,7 +137,9 @@ class EncodeRecorder(
             val st = glCall { SurfaceTexture(frameTex).apply { setDefaultBufferSize(size.width, size.height) } }
             texture = st
             val startOffset = AtomicReference<Long?>(null)
+            pictureAt = SystemClock.elapsedRealtime()
             st.setOnFrameAvailableListener({ t ->
+                pictureAt = SystemClock.elapsedRealtime()
                 t.updateTexImage()
                 t.getTransformMatrix(texMatrix)
                 // Camera time may be CLOCK_BOOTTIME: put it on System.nanoTime like the sound.
@@ -233,10 +240,14 @@ class EncodeRecorder(
             var failures = 0
             val minIntervalNs = 1_000_000_000L / config.fps.coerceAtLeast(1) * 85 / 100
             var lastNs = 0L
+            var pictureAt = SystemClock.elapsedRealtime()
             while (running && ended.count > 0L) {
                 val target = free.peek()
-                val n = NativeUvc.read(fd, buf, if (fourcc == NativeUvc.YUYV) target else null, 1000)
-                if (n == -EAGAIN) continue
+                val n = NativeUvc.read(fd, buf, if (fourcc == NativeUvc.YUYV) target else null, READ_MS)
+                if (n == -EAGAIN) {
+                    if (SystemClock.elapsedRealtime() - pictureAt > NO_PICTURE_MS) throw CameraException(CamProblem.FAILED, "${dev.node}: no picture")
+                    continue
+                }
                 if (n == -ENOSPC) {
                     buf = ByteArray(buf.size * 2)
                     continue
@@ -246,6 +257,7 @@ class EncodeRecorder(
                     continue
                 }
                 failures = 0
+                pictureAt = SystemClock.elapsedRealtime()
                 val now = System.nanoTime()
                 if (now - lastNs < minIntervalNs) continue
                 val bitmap = free.poll() ?: continue // GPU still busy with both: drop this frame
@@ -491,7 +503,9 @@ class EncodeRecorder(
     }
 
     private fun waitUntilEnded() {
-        while (running && !ended.await(500, TimeUnit.MILLISECONDS)) Unit
+        while (running && !ended.await(500, TimeUnit.MILLISECONDS)) {
+            if (SystemClock.elapsedRealtime() - pictureAt > NO_PICTURE_MS) throw CameraException(CamProblem.FAILED, "no picture")
+        }
         failure?.let { throw it }
     }
 

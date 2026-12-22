@@ -3,7 +3,6 @@
     <string name="tab_live">실시간</string>
     <string name="tab_videos">동영상</string>
     <string name="tab_racing">레이싱</string>
-    <string name="tab_settings">설정</string>
     <string name="record">녹화</string>
     <string name="stop">중지</string>
     <string name="protect">보호</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ 루프 %1$s · 여유 공간 %2$s GB</string>
     <string name="duration_hm">%1$d시간 %2$02d분</string>
     <string name="duration_m">%1$d분</string>
-    <string name="videos_summary">동영상 %1$d개, 보호됨 %2$d개 · 여유 공간 %3$s GB</string>
+    <string name="videos_summary">동영상: %1$d · 보호됨: %2$d · 여유 공간 %3$s GB</string>
     <string name="no_videos">아직 동영상이 없습니다</string>
     <string name="filter_all">전체</string>
     <string name="filter_protected">보호됨</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d분</string>
     <string name="about">정보</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">버전 %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 LibreHU 기여자.</string>
+    <string name="info_licence">자유 소프트웨어: GNU Affero General Public License 버전 3 또는 (선택에 따라) 그 이후 버전에 따라 공유하고 수정할 수 있으며, 7조의 추가 조건이 적용됩니다: “Based on LibreHU” 표시를 유지하고 수정한 버전은 수정되었음을 표시해야 합니다. 수정한 버전을 배포하거나 원격으로 사용하게 하는 사람은 전체 소스 코드를 같은 라이선스로 제공해야 합니다. 법이 허용하는 범위에서 보증하지 않습니다(15조 및 16조).</string>
+    <string name="info_source">소스 코드: %1$s</string>
+    <string name="info_contact">연락처: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">추가 조건</string>
+    <string name="info_others">다른 프로젝트의 코드, 리소스 및 데이터</string>
+    <string name="info_others_hint">항목을 누르면 라이선스를 볼 수 있습니다.</string>
+    <string name="info_close">닫기</string>
     <string name="set_cameras">카메라</string>
     <string name="cameras_hint">켜져 있는 모든 카메라가 동시에 녹화합니다.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: 아직 신호 없음</string>
     <string name="status_obd_no_data">OBD-II: 데이터 없음</string>
     <string name="status_can_no_data">CAN: 데이터 없음</string>
+    <string name="gauge_no_data">데이터 없음</string>
     <string name="status_no_car_data">LibreHU-service 데이터 없음</string>
     <string name="video_unreadable">이 동영상을 읽을 수 없습니다(파일이 불완전하거나 손상됨).</string>
     <string name="camera_searching">카메라를 찾는 중…</string>
@@ -230,10 +240,12 @@
         <item quantity="other">녹화 중: 카메라 %d대</item>
     </plurals>
     <string name="videos_go_live">실시간 열기</string>
-    <string name="search_hint">설정 또는 메뉴 검색</string>
+    <string name="search_hint">설정 검색</string>
     <string name="search_clear">지우기</string>
     <string name="search_empty">찾은 항목 없음</string>
     <string name="menu">메뉴</string>
     <string name="racing_settings">Racing 설정</string>
     <string name="state_stopped">녹화 안 함</string>
+    <string name="ui_more">자세히 보기</string>
+    <string name="ui_less">간단히 보기</string>
 </resources>

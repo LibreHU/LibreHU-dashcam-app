@@ -3,7 +3,6 @@
     <string name="tab_live">Live</string>
     <string name="tab_videos">Videoclipuri</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Setări</string>
     <string name="record">Înregistrează</string>
     <string name="stop">Oprește</string>
     <string name="protect">Protejează</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s de buclă · %2$s GB liberi</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
     <string name="duration_m">%1$d min</string>
-    <string name="videos_summary">Videoclipuri: %1$d, protejate: %2$d · %3$s GB liberi</string>
+    <string name="videos_summary">Videoclipuri: %1$d · Protejate: %2$d · %3$s GB liberi</string>
     <string name="no_videos">Niciun videoclip încă</string>
     <string name="filter_all">Toate</string>
     <string name="filter_protected">Protejate</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d min</string>
     <string name="about">Despre</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Versiunea %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 contribuitorii LibreHU.</string>
+    <string name="info_licence">Software liber: îl poți distribui și modifica în condițiile GNU Affero General Public License, versiunea 3 sau (la alegerea ta) orice versiune ulterioară, cu termenii suplimentari din secțiunea 7: păstrează mențiunea „Based on LibreHU” și marchează o versiune modificată ca atare. Cine distribuie o versiune modificată sau o lasă folosită de la distanță trebuie să ofere codul sursă complet sub aceeași licență. Fără garanție, în măsura permisă de lege (secțiunile 15 și 16).</string>
+    <string name="info_source">Cod sursă: %1$s</string>
+    <string name="info_contact">Contact: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Termeni suplimentari</string>
+    <string name="info_others">Cod, resurse și date din alte proiecte</string>
+    <string name="info_others_hint">Atinge unul pentru a-i citi licența.</string>
+    <string name="info_close">Închide</string>
     <string name="set_cameras">Camere</string>
     <string name="cameras_hint">Toate camerele activate înregistrează în același timp.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: încă fără semnal</string>
     <string name="status_obd_no_data">OBD-II: fără date</string>
     <string name="status_can_no_data">CAN: fără date</string>
+    <string name="gauge_no_data">Fără date</string>
     <string name="status_no_car_data">Nicio dată de la LibreHU-service</string>
     <string name="video_unreadable">Acest videoclip nu poate fi citit (fișier incomplet sau deteriorat).</string>
     <string name="camera_searching">Se caută camere…</string>
@@ -240,10 +250,12 @@
         <item quantity="other">Înregistrare: %d de camere</item>
     </plurals>
     <string name="videos_go_live">Deschide Live</string>
-    <string name="search_hint">Caută o setare sau un meniu</string>
+    <string name="search_hint">Caută setări</string>
     <string name="search_clear">Golește</string>
     <string name="search_empty">Nimic găsit</string>
     <string name="menu">Meniu</string>
     <string name="racing_settings">Setări Racing</string>
     <string name="state_stopped">Nu înregistrează</string>
+    <string name="ui_more">Mai multe detalii</string>
+    <string name="ui_less">Mai puține detalii</string>
 </resources>

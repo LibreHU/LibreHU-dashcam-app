@@ -79,9 +79,13 @@ class CopyRecorder(
             var failures = 0
             var frames = 0
             var since = SystemClock.elapsedRealtime()
+            var pictureAt = since
             while (running) {
-                val n = NativeUvc.read(fd, buf, bitmap, 1000)
-                if (n == -11) continue // EAGAIN
+                val n = NativeUvc.read(fd, buf, bitmap, READ_MS)
+                if (n == -11) { // EAGAIN
+                    if (SystemClock.elapsedRealtime() - pictureAt > NO_PICTURE_MS) throw CameraException(CamProblem.FAILED, "${dev.node}: no picture")
+                    continue
+                }
                 if (n == -28) { // ENOSPC: bigger JPEG than the buffer
                     buf = ByteArray(buf.size * 2)
                     continue
@@ -92,6 +96,7 @@ class CopyRecorder(
                 }
                 failures = 0
                 val now = SystemClock.elapsedRealtime()
+                pictureAt = now
                 val data: ByteArray
                 val len: Int
                 if (fourcc == NativeUvc.MJPEG) {

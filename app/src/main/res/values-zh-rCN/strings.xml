@@ -3,7 +3,6 @@
     <string name="tab_live">实时</string>
     <string name="tab_videos">视频</string>
     <string name="tab_racing">赛道</string>
-    <string name="tab_settings">设置</string>
     <string name="record">录制</string>
     <string name="stop">停止</string>
     <string name="protect">保护</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ 循环 %1$s · 可用 %2$s GB</string>
     <string name="duration_hm">%1$d 小时 %2$02d 分钟</string>
     <string name="duration_m">%1$d 分钟</string>
-    <string name="videos_summary">%1$d 个视频，%2$d 个已保护 · 可用 %3$s GB</string>
+    <string name="videos_summary">视频：%1$d · 已保护：%2$d · 可用 %3$s GB</string>
     <string name="no_videos">还没有视频</string>
     <string name="filter_all">全部</string>
     <string name="filter_protected">已保护</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d 分钟</string>
     <string name="about">关于</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">版本 %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 LibreHU 贡献者。</string>
+    <string name="info_licence">自由软件：您可以依据 GNU Affero 通用公共许可证第 3 版或（由您选择）任何更新版本分享和修改它，并遵守其第 7 条的附加条款：保留“Based on LibreHU”声明，并将修改版标明为修改版。分发修改版或允许他人远程使用修改版的人，必须以相同许可证提供其完整源代码。在法律允许的范围内不提供任何担保（第 15 和 16 条）。</string>
+    <string name="info_source">源代码：%1$s</string>
+    <string name="info_contact">联系方式：librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">附加条款</string>
+    <string name="info_others">其他项目的代码、资源和数据</string>
+    <string name="info_others_hint">点按一项查看其许可证。</string>
+    <string name="info_close">关闭</string>
     <string name="set_cameras">摄像头</string>
     <string name="cameras_hint">所有已启用的摄像头同时录制。</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS：暂无信号</string>
     <string name="status_obd_no_data">OBD-II：无数据</string>
     <string name="status_can_no_data">CAN：无数据</string>
+    <string name="gauge_no_data">无数据</string>
     <string name="status_no_car_data">LibreHU-service 无数据</string>
     <string name="video_unreadable">无法读取此视频（文件不完整或已损坏）。</string>
     <string name="camera_searching">正在查找摄像头…</string>
@@ -230,10 +240,12 @@
         <item quantity="other">正在录制：%d 个摄像头</item>
     </plurals>
     <string name="videos_go_live">打开实时画面</string>
-    <string name="search_hint">搜索设置或菜单</string>
+    <string name="search_hint">搜索设置</string>
     <string name="search_clear">清除</string>
     <string name="search_empty">未找到任何内容</string>
     <string name="menu">菜单</string>
     <string name="racing_settings">Racing 设置</string>
     <string name="state_stopped">未录制</string>
+    <string name="ui_more">更多详情</string>
+    <string name="ui_less">收起详情</string>
 </resources>

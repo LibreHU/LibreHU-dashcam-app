@@ -3,7 +3,6 @@
     <string name="tab_live">Canlı</string>
     <string name="tab_videos">Videolar</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Ayarlar</string>
     <string name="record">Kaydet</string>
     <string name="stop">Durdur</string>
     <string name="protect">Koru</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s döngü · %2$s GB boş</string>
     <string name="duration_hm">%1$d sa %2$02d dk</string>
     <string name="duration_m">%1$d dk</string>
-    <string name="videos_summary">%1$d video, %2$d korumalı · %3$s GB boş</string>
+    <string name="videos_summary">Videolar: %1$d · Korumalı: %2$d · %3$s GB boş</string>
     <string name="no_videos">Henüz video yok</string>
     <string name="filter_all">Tümü</string>
     <string name="filter_protected">Korumalı</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d dk</string>
     <string name="about">Hakkında</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Sürüm %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 LibreHU katkıda bulunanları.</string>
+    <string name="info_licence">Özgür yazılım: GNU Affero General Public License sürüm 3 veya (tercihinize göre) daha sonraki bir sürüm kapsamında, 7. bölümdeki ek koşullarla paylaşabilir ve değiştirebilirsiniz: “Based on LibreHU” ibaresini koruyun ve değiştirilmiş sürümü öyle belirtin. Değiştirilmiş bir sürümü dağıtan ya da uzaktan kullandıran, tam kaynak kodunu aynı lisansla vermelidir. Yasanın izin verdiği ölçüde garanti yoktur (bölüm 15 ve 16).</string>
+    <string name="info_source">Kaynak kodu: %1$s</string>
+    <string name="info_contact">İletişim: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Ek koşullar</string>
+    <string name="info_others">Diğer projelerin kodu, kaynakları ve verileri</string>
+    <string name="info_others_hint">Lisansını okumak için birine dokunun.</string>
+    <string name="info_close">Kapat</string>
     <string name="set_cameras">Kameralar</string>
     <string name="cameras_hint">Etkin tüm kameralar aynı anda kaydeder.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: henüz sinyal yok</string>
     <string name="status_obd_no_data">OBD-II: veri yok</string>
     <string name="status_can_no_data">CAN: veri yok</string>
+    <string name="gauge_no_data">Veri yok</string>
     <string name="status_no_car_data">LibreHU-service\'ten veri yok</string>
     <string name="video_unreadable">Bu video okunamıyor (dosya eksik veya bozuk).</string>
     <string name="camera_searching">Kameralar aranıyor…</string>
@@ -235,10 +245,12 @@
         <item quantity="other">Kayıt: %d kamera</item>
     </plurals>
     <string name="videos_go_live">Canlı\'yı aç</string>
-    <string name="search_hint">Ayar ya da menü ara</string>
+    <string name="search_hint">Ayar ara</string>
     <string name="search_clear">Temizle</string>
     <string name="search_empty">Hiçbir şey bulunamadı</string>
     <string name="menu">Menü</string>
     <string name="racing_settings">Racing ayarları</string>
     <string name="state_stopped">Kayıt yapılmıyor</string>
+    <string name="ui_more">Daha fazla ayrıntı</string>
+    <string name="ui_less">Daha az ayrıntı</string>
 </resources>

@@ -4,7 +4,6 @@
     <string name="tab_live">Live</string>
     <string name="tab_videos">Videos</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Settings</string>
     <string name="record">Record</string>
     <string name="stop">Stop</string>
     <string name="protect">Protect</string>
@@ -24,7 +23,7 @@
     <string name="live_estimate">≈ %1$s of loop · %2$s GB free</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
     <string name="duration_m">%1$d min</string>
-    <string name="videos_summary">%1$d videos, %2$d protected · %3$s GB free</string>
+    <string name="videos_summary">Videos: %1$d · Protected: %2$d · %3$s GB free</string>
     <string name="no_videos">No video yet</string>
     <string name="filter_all">All</string>
     <string name="filter_protected">Protected</string>
@@ -32,7 +31,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d min</string>
     <string name="about">About</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 LibreHU contributors.</string>
+    <string name="info_licence">Free software: you can share and modify it under the GNU Affero General Public License, version 3 or (at your option) any later version, with the additional terms of its section 7: keep the notice “Based on LibreHU” and mark a modified version as such. Whoever distributes a modified version, or lets people use it remotely, must give its complete source code under the same licence. No warranty, to the extent permitted by law (sections 15 and 16).</string>
+    <string name="info_source">Source code: %1$s</string>
+    <string name="info_contact">Contact: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Additional terms</string>
+    <string name="info_others">Code, resources and data of other projects</string>
+    <string name="info_others_hint">Tap one to read its licence.</string>
+    <string name="info_close">Close</string>
     <string name="set_cameras">Cameras</string>
     <string name="cameras_hint">Every enabled camera records at the same time.</string>
     <string name="kind_usb">USB</string>
@@ -208,6 +217,7 @@
     <string name="status_gps_no_fix">GPS: no signal yet</string>
     <string name="status_obd_no_data">OBD-II: no data</string>
     <string name="status_can_no_data">CAN: no data</string>
+    <string name="gauge_no_data">No data</string>
     <string name="status_no_car_data">No data from LibreHU-service</string>
     <string name="video_unreadable">This video can\'t be read (incomplete or damaged file).</string>
     <string name="camera_searching">Looking for cameras…</string>
@@ -236,10 +246,12 @@
         <item quantity="other">Recording: %d cameras</item>
     </plurals>
     <string name="videos_go_live">Open Live</string>
-    <string name="search_hint">Search a setting or a menu</string>
+    <string name="search_hint">Search settings</string>
     <string name="search_clear">Clear</string>
     <string name="search_empty">Nothing found</string>
     <string name="menu">Menu</string>
     <string name="racing_settings">Racing settings</string>
     <string name="state_stopped">Not recording</string>
+    <string name="ui_more">More details</string>
+    <string name="ui_less">Fewer details</string>
 </resources>

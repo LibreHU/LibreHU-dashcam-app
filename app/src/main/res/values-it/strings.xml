@@ -3,7 +3,6 @@
     <string name="tab_live">Diretta</string>
     <string name="tab_videos">Video</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Impostazioni</string>
     <string name="record">Registra</string>
     <string name="stop">Ferma</string>
     <string name="protect">Proteggi</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s di loop · %2$s GB liberi</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
     <string name="duration_m">%1$d min</string>
-    <string name="videos_summary">%1$d video, %2$d protetti · %3$s GB liberi</string>
+    <string name="videos_summary">Video: %1$d · Protetti: %2$d · %3$s GB liberi</string>
     <string name="no_videos">Ancora nessun video</string>
     <string name="filter_all">Tutti</string>
     <string name="filter_protected">Protetti</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d min</string>
     <string name="about">Info</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Versione %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 i collaboratori di LibreHU.</string>
+    <string name="info_licence">Software libero: puoi condividerlo e modificarlo secondo la GNU Affero General Public License, versione 3 o (a tua scelta) qualsiasi versione successiva, con i termini aggiuntivi della sua sezione 7: mantenere la dicitura “Based on LibreHU” e indicare come tale una versione modificata. Chi distribuisce una versione modificata, o la fa usare a distanza, deve fornirne il codice sorgente completo con la stessa licenza. Nessuna garanzia, nei limiti consentiti dalla legge (sezioni 15 e 16).</string>
+    <string name="info_source">Codice sorgente: %1$s</string>
+    <string name="info_contact">Contatto: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Termini aggiuntivi</string>
+    <string name="info_others">Codice, risorse e dati di altri progetti</string>
+    <string name="info_others_hint">Toccane uno per leggerne la licenza.</string>
+    <string name="info_close">Chiudi</string>
     <string name="set_cameras">Telecamere</string>
     <string name="cameras_hint">Tutte le telecamere attive registrano insieme.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: ancora nessun segnale</string>
     <string name="status_obd_no_data">OBD-II: nessun dato</string>
     <string name="status_can_no_data">CAN: nessun dato</string>
+    <string name="gauge_no_data">Nessun dato</string>
     <string name="status_no_car_data">Nessun dato da LibreHU-service</string>
     <string name="video_unreadable">Questo video non può essere letto (file incompleto o danneggiato).</string>
     <string name="camera_searching">Ricerca delle telecamere…</string>
@@ -235,10 +245,12 @@
         <item quantity="other">Registrazione: %d telecamere</item>
     </plurals>
     <string name="videos_go_live">Apri la diretta</string>
-    <string name="search_hint">Cerca un\'impostazione o un menu</string>
+    <string name="search_hint">Cerca impostazioni</string>
     <string name="search_clear">Cancella</string>
     <string name="search_empty">Nessun risultato</string>
     <string name="menu">Menu</string>
     <string name="racing_settings">Impostazioni Racing</string>
     <string name="state_stopped">Non registra</string>
+    <string name="ui_more">Più dettagli</string>
+    <string name="ui_less">Meno dettagli</string>
 </resources>

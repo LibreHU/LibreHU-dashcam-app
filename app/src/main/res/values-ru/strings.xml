@@ -3,7 +3,6 @@
     <string name="tab_live">Онлайн</string>
     <string name="tab_videos">Видео</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Настройки</string>
     <string name="record">Записывать</string>
     <string name="stop">Стоп</string>
     <string name="protect">Защитить</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s цикла · свободно %2$s ГБ</string>
     <string name="duration_hm">%1$d ч %2$02d мин</string>
     <string name="duration_m">%1$d мин</string>
-    <string name="videos_summary">Видео: %1$d, защищено: %2$d · свободно %3$s ГБ</string>
+    <string name="videos_summary">Видео: %1$d · Защищённые: %2$d · свободно %3$s ГБ</string>
     <string name="no_videos">Видео пока нет</string>
     <string name="filter_all">Все</string>
     <string name="filter_protected">Защищённые</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d ГБ</string>
     <string name="minutes">%1$d мин</string>
     <string name="about">О приложении</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Версия %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 участники проекта LibreHU.</string>
+    <string name="info_licence">Свободное ПО: его можно распространять и изменять на условиях GNU Affero General Public License версии 3 или (по вашему выбору) любой более поздней, с дополнительными условиями её раздела 7: сохранять пометку “Based on LibreHU” и обозначать изменённую версию как изменённую. Кто распространяет изменённую версию или даёт пользоваться ею удалённо, обязан предоставить её полный исходный код на тех же условиях. Без гарантий в пределах, допускаемых законом (разделы 15 и 16).</string>
+    <string name="info_source">Исходный код: %1$s</string>
+    <string name="info_contact">Контакт: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Дополнительные условия</string>
+    <string name="info_others">Код, ресурсы и данные других проектов</string>
+    <string name="info_others_hint">Нажмите, чтобы прочитать лицензию.</string>
+    <string name="info_close">Закрыть</string>
     <string name="set_cameras">Камеры</string>
     <string name="cameras_hint">Все включённые камеры записывают одновременно.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: сигнала пока нет</string>
     <string name="status_obd_no_data">OBD-II: нет данных</string>
     <string name="status_can_no_data">CAN: нет данных</string>
+    <string name="gauge_no_data">Нет данных</string>
     <string name="status_no_car_data">Нет данных от LibreHU-service</string>
     <string name="video_unreadable">Это видео не удаётся прочитать (файл неполный или повреждён).</string>
     <string name="camera_searching">Поиск камер…</string>
@@ -245,10 +255,12 @@
         <item quantity="other">Запись: %d камеры</item>
     </plurals>
     <string name="videos_go_live">Открыть «Онлайн»</string>
-    <string name="search_hint">Поиск настройки или меню</string>
+    <string name="search_hint">Поиск настроек</string>
     <string name="search_clear">Очистить</string>
     <string name="search_empty">Ничего не найдено</string>
     <string name="menu">Меню</string>
     <string name="racing_settings">Настройки Racing</string>
     <string name="state_stopped">Запись не идёт</string>
+    <string name="ui_more">Подробнее</string>
+    <string name="ui_less">Свернуть</string>
 </resources>

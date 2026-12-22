@@ -3,7 +3,6 @@
     <string name="tab_live">Langsung</string>
     <string name="tab_videos">Video</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Setelan</string>
     <string name="record">Rekam</string>
     <string name="stop">Berhenti</string>
     <string name="protect">Lindungi</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s rekaman berulang · %2$s GB kosong</string>
     <string name="duration_hm">%1$d j %2$02d mnt</string>
     <string name="duration_m">%1$d mnt</string>
-    <string name="videos_summary">%1$d video, %2$d dilindungi · %3$s GB kosong</string>
+    <string name="videos_summary">Video: %1$d · Dilindungi: %2$d · %3$s GB kosong</string>
     <string name="no_videos">Belum ada video</string>
     <string name="filter_all">Semua</string>
     <string name="filter_protected">Dilindungi</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d mnt</string>
     <string name="about">Tentang</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Versi %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 kontributor LibreHU.</string>
+    <string name="info_licence">Perangkat lunak bebas: Anda dapat membagikan dan mengubahnya menurut GNU Affero General Public License versi 3 atau (sesuai pilihan Anda) versi yang lebih baru, dengan ketentuan tambahan pasal 7: pertahankan keterangan “Based on LibreHU” dan tandai versi yang diubah sebagai versi ubahan. Siapa pun yang mendistribusikan versi ubahan, atau membiarkannya digunakan dari jarak jauh, wajib memberikan kode sumber lengkapnya dengan lisensi yang sama. Tanpa jaminan, sejauh diizinkan hukum (pasal 15 dan 16).</string>
+    <string name="info_source">Kode sumber: %1$s</string>
+    <string name="info_contact">Kontak: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Ketentuan tambahan</string>
+    <string name="info_others">Kode, sumber daya, dan data proyek lain</string>
+    <string name="info_others_hint">Ketuk salah satu untuk membaca lisensinya.</string>
+    <string name="info_close">Tutup</string>
     <string name="set_cameras">Kamera</string>
     <string name="cameras_hint">Semua kamera yang aktif merekam bersamaan.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: belum ada sinyal</string>
     <string name="status_obd_no_data">OBD-II: tidak ada data</string>
     <string name="status_can_no_data">CAN: tidak ada data</string>
+    <string name="gauge_no_data">Tidak ada data</string>
     <string name="status_no_car_data">Tidak ada data dari LibreHU-service</string>
     <string name="video_unreadable">Video ini tidak dapat dibaca (file tidak lengkap atau rusak).</string>
     <string name="camera_searching">Mencari kamera…</string>
@@ -230,10 +240,12 @@
         <item quantity="other">Merekam: %d kamera</item>
     </plurals>
     <string name="videos_go_live">Buka Langsung</string>
-    <string name="search_hint">Cari setelan atau menu</string>
+    <string name="search_hint">Cari setelan</string>
     <string name="search_clear">Hapus</string>
     <string name="search_empty">Tidak ditemukan</string>
     <string name="menu">Menu</string>
     <string name="racing_settings">Pengaturan Racing</string>
     <string name="state_stopped">Tidak merekam</string>
+    <string name="ui_more">Detail lainnya</string>
+    <string name="ui_less">Lebih sedikit detail</string>
 </resources>

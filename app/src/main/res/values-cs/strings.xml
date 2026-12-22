@@ -3,7 +3,6 @@
     <string name="tab_live">Živě</string>
     <string name="tab_videos">Videa</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Nastavení</string>
     <string name="record">Nahrávat</string>
     <string name="stop">Zastavit</string>
     <string name="protect">Chránit</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s smyčky · volno %2$s GB</string>
     <string name="duration_hm">%1$d h %2$02d min</string>
     <string name="duration_m">%1$d min</string>
-    <string name="videos_summary">Videa: %1$d, chráněná: %2$d · volno %3$s GB</string>
+    <string name="videos_summary">Videa: %1$d · Chráněná: %2$d · volno %3$s GB</string>
     <string name="no_videos">Zatím žádná videa</string>
     <string name="filter_all">Vše</string>
     <string name="filter_protected">Chráněná</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d min</string>
     <string name="about">Informace</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Verze %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 přispěvatelé LibreHU.</string>
+    <string name="info_licence">Svobodný software: můžete jej sdílet a upravovat podle licence GNU Affero General Public License, verze 3 nebo (dle vaší volby) jakékoli pozdější, s dodatečnými podmínkami jejího oddílu 7: zachovat označení „Based on LibreHU“ a upravenou verzi jako takovou označit. Kdo šíří upravenou verzi nebo ji nechá používat na dálku, musí poskytnout její úplný zdrojový kód pod stejnou licencí. Bez záruky v rozsahu povoleném zákonem (oddíly 15 a 16).</string>
+    <string name="info_source">Zdrojový kód: %1$s</string>
+    <string name="info_contact">Kontakt: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Dodatečné podmínky</string>
+    <string name="info_others">Kód, zdroje a data jiných projektů</string>
+    <string name="info_others_hint">Klepnutím zobrazíte licenci.</string>
+    <string name="info_close">Zavřít</string>
     <string name="set_cameras">Kamery</string>
     <string name="cameras_hint">Všechny zapnuté kamery nahrávají současně.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: zatím bez signálu</string>
     <string name="status_obd_no_data">OBD-II: žádná data</string>
     <string name="status_can_no_data">CAN: žádná data</string>
+    <string name="gauge_no_data">Žádná data</string>
     <string name="status_no_car_data">Žádná data z LibreHU-service</string>
     <string name="video_unreadable">Toto video nelze přečíst (neúplný nebo poškozený soubor).</string>
     <string name="camera_searching">Hledání kamer…</string>
@@ -245,10 +255,12 @@
         <item quantity="other">Nahrávání: %d kamer</item>
     </plurals>
     <string name="videos_go_live">Otevřít Živě</string>
-    <string name="search_hint">Hledat nastavení nebo nabídku</string>
+    <string name="search_hint">Hledat v nastavení</string>
     <string name="search_clear">Vymazat</string>
     <string name="search_empty">Nic nenalezeno</string>
     <string name="menu">Nabídka</string>
     <string name="racing_settings">Nastavení Racing</string>
     <string name="state_stopped">Nenahrává</string>
+    <string name="ui_more">Více podrobností</string>
+    <string name="ui_less">Méně podrobností</string>
 </resources>

@@ -30,8 +30,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextStyle
@@ -47,8 +45,8 @@ import org.librehu.dashcam.R
  * The app's look: Material 3 Expressive, the same as LibreHU-service (its ui/Theme.kt), sized for a car (body text at
  * 24 sp, nothing under 20 sp). Wallpaper colours (Material You) on Android 12 and later, a blue seed scheme below
  * (stock Android 9 and LineageOS 16 / 17); dark with the headlights (Android's night mode, or LibreHU Launcher's
- * theme) and the launcher's accent. Google Sans Flex (SIL OFL 1.1, third_party/GoogleSansFlex-OFL.txt). Until
- * 21/12/2026 the app redrew itself in the launcher's whole palette (square corners in its factory style).
+ * theme). The colour chosen in LibreHU Launcher wins over both and tints every role ([accentScheme]); the launcher's
+ * styles themselves are not followed. Google Sans Flex (SIL OFL 1.1, third_party/GoogleSansFlex-OFL.txt).
  */
 
 /** Colours the screens read directly ([CarColors]): derived from the Material scheme of the moment. */
@@ -229,27 +227,22 @@ object CarThemeState {
 }
 
 /**
- * [base] with its primary roles taken from the launcher's [accent], as every LibreHU app follows it: the accent on
- * a dark theme, a darker shade on a light one (readable text on it), containers mixed with the surface.
+ * The app's colours: the launcher's [accent] first (the user chose it for all LibreHU apps; every role follows it, see
+ * [accentScheme]), else the wallpaper's where the system has them ([dynamic]: crDroid / LineageOS 19 and later), else
+ * the seed scheme (Android 9 to 11).
  */
-internal fun withAccent(
-    base: ColorScheme,
-    accent: Int,
+internal fun appScheme(
+    context: Context,
     dark: Boolean,
+    accent: Int,
+    dynamic: Boolean = Build.VERSION.SDK_INT >= 31,
 ): ColorScheme {
-    val a = Color(accent or 0xFF000000.toInt())
-    val primary = if (dark) a else lerp(a, Color.Black, 0.35f)
-    val onPrimary = if (primary.luminance() > 0.45f) Color.Black else Color.White
-    val container = lerp(a, base.surface, if (dark) 0.62f else 0.78f)
-    val onContainer = if (dark) lerp(a, Color.White, 0.75f) else lerp(a, Color.Black, 0.7f)
-    return base.copy(
-        primary = primary,
-        onPrimary = onPrimary,
-        primaryContainer = container,
-        onPrimaryContainer = onContainer,
-        inversePrimary = if (dark) lerp(a, Color.Black, 0.35f) else a,
-        surfaceTint = primary,
-    )
+    val seed = if (dark) SeedDark else SeedLight
+    return when {
+        accent != 0 -> accentScheme(seed, Color(accent), dark)
+        dynamic -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        else -> seed
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -258,19 +251,8 @@ fun CarTheme(content: @Composable () -> Unit) {
     val dark = CarThemeState.dark
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
-    // Wallpaper colours where the system has them (crDroid / LineageOS 19+), the seed scheme on Android 9 to 11.
-    // The launcher's accent, when it gives one, wins over the wallpaper (the user chose it for all LibreHU apps).
     val accent = CarThemeState.accent
-    val scheme: ColorScheme =
-        remember(dark, preview, accent) {
-            val base =
-                when {
-                    Build.VERSION.SDK_INT >= 31 && !preview -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                    dark -> SeedDark
-                    else -> SeedLight
-                }
-            if (accent != 0) withAccent(base, accent, dark) else base
-        }
+    val scheme = remember(dark, preview, accent) { appScheme(context, dark, accent, dynamic = Build.VERSION.SDK_INT >= 31 && !preview) }
     val palette = remember(scheme, dark) { CarPalette.from(scheme, dark) }
     SideEffect { if (CarColors.palette != palette) CarColors.palette = palette }
     // The palette of this very frame (the SideEffect above only lands after it): no flash of the old colours.

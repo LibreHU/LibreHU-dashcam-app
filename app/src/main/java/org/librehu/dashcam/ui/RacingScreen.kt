@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Speed
@@ -20,9 +23,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,7 +40,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.util.Locale
+import kotlin.math.roundToInt
 import org.librehu.dashcam.R
 import org.librehu.dashcam.Settings
 import org.librehu.dashcam.car.CarLink
@@ -51,15 +55,13 @@ import org.librehu.dashcam.motion.GForce
 import org.librehu.dashcam.motion.GSource
 import org.librehu.dashcam.motion.LocationHub
 import org.librehu.dashcam.overlay.OverlayData
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /** Why an engine value shows « -- » (nothing for 5 s from that source counts as missing, CarSnapshot). */
 private fun missingReason(source: ValueSource): Int =
     when (source) {
         ValueSource.OBD -> R.string.status_obd_no_data
         ValueSource.CAN -> R.string.status_can_no_data
-        ValueSource.AUTO -> R.string.status_no_car_data
+        ValueSource.AUTO -> R.string.gauge_no_data
     }
 
 /** Racing dashboard: speed, chosen engine values (OBD-II and / or CAN through LibreHU-service), G-force meter. */
@@ -70,11 +72,13 @@ fun RacingScreen(
 ) {
     val context = LocalContext.current
     val p = CarColors.palette
+    val c = MaterialTheme.colorScheme
     val settings = remember { Settings(context) }
     val source = remember { settings.racingSpeed }
     val unit = remember { settings.unit }
     val gauges = remember { settings.gauges }
-    DisposableEffect(Unit) {
+    // GPS, car link and motion sensor only while the screen is shown: not behind another app.
+    LifecycleStartEffect(Unit) {
         LocationHub.start(context)
         CarLink.start(context)
         val carSpeed =
@@ -85,31 +89,25 @@ fun RacingScreen(
                 SpeedSource.AUTO -> ValueSource.AUTO
             }
         GForce.start(context, settings.gSource, settings.gravity, settings.gInvert, carSpeed)
-        onDispose {
+        onStopOrDispose {
             GForce.stop()
             CarLink.stop(context)
             LocationHub.stop(context)
         }
     }
-    val car by CarLink.car.collectAsState()
-    val fix by LocationHub.fix.collectAsState()
-    val g by GForce.sample.collectAsState()
-    val peaks by GForce.peaks.collectAsState()
+    val car by CarLink.car.collectAsStateWithLifecycle()
+    val fix by LocationHub.fix.collectAsStateWithLifecycle()
+    val g by GForce.sample.collectAsStateWithLifecycle()
+    val peaks by GForce.peaks.collectAsStateWithLifecycle()
     var maxSpeed by remember { mutableDoubleStateOf(0.0) }
     var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(500)
-            tick++
-        }
-    }
+    Every(500) { tick++ }
     // Recomputed on car / GPS changes and by the ticker (values older than 5 s turn into « -- »).
     val kmh = remember(car, fix, tick) { OverlayData.speedKmh(source, car, fix) }
     LaunchedEffect(kmh) { if (kmh != null && kmh > maxSpeed) maxSpeed = kmh }
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Car.gap)) {
-        // Speed.
+    val speedBlock: @Composable (Modifier) -> Unit = { m ->
         Column(
-            Modifier.weight(1f).fillMaxHeight().background(p.surface, cardShape()).padding(20.dp),
+            m.background(p.surface, cardShape()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -135,8 +133,9 @@ fun RacingScreen(
             // Full screen: « Menu » back to the menu (first key focus); here it leaves « Reset » its whole width.
             MenuButton(Modifier.fillMaxWidth().initialFocus()) { onMenu() }
         }
-        // G-force.
-        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    }
+    val forceBlock: @Composable (Modifier) -> Unit = { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f).fillMaxWidth().background(p.surface, cardShape()).padding(12.dp), contentAlignment = Alignment.Center) {
                 GMeter(g.lateral, g.longitudinal, g.valid)
             }
@@ -150,13 +149,15 @@ fun RacingScreen(
                 )
                 Text(stringResource(gSourceLabel(g.source)), color = p.accent, style = MaterialTheme.typography.bodySmall)
             }
-            BigButton(stringResource(R.string.racing_reset), Icons.Filled.RestartAlt, p.surfaceHigh, p.text, Modifier.fillMaxWidth()) {
+            // A secondary action: tonal, size M.
+            BigButton(stringResource(R.string.racing_reset), Icons.Filled.RestartAlt, c.secondaryContainer, c.onSecondaryContainer, Modifier.fillMaxWidth(), SIZE_M) {
                 GForce.resetPeaks()
                 maxSpeed = 0.0
             }
         }
-        // Engine values.
-        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    }
+    val engineBlock: @Composable (Modifier) -> Unit = { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (gauges.isEmpty()) {
                 MessageCard(stringResource(R.string.racing_no_gauge), stringResource(R.string.racing_choose), Icons.Filled.Speed, Modifier.fillMaxSize(), onChooseGauges)
             }
@@ -168,6 +169,22 @@ fun RacingScreen(
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth < 600.dp) {
+            // A phone: one block under the other (side by side, each was a third of 360 dp wide).
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Car.gap)) {
+                speedBlock(Modifier.fillMaxWidth())
+                forceBlock(Modifier.fillMaxWidth().height(460.dp))
+                engineBlock(Modifier.fillMaxWidth().height(if (gauges.size > 2) 460.dp else 230.dp))
+            }
+        } else {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Car.gap)) {
+                speedBlock(Modifier.weight(1f).fillMaxHeight())
+                forceBlock(Modifier.weight(1f).fillMaxHeight())
+                engineBlock(Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -206,8 +223,7 @@ private fun Gauge(
             color = if (f > 0.9f) p.record else p.accent,
             trackColor = p.surfaceHigh,
         )
-        // Two lines: the reason must be readable (« Aucune donnée de LibreHU-service » does not fit on one).
-        // Three lines: « Aucune donnée de LibreHU-service » was cut on two in a gauge a third of the screen wide.
+        // Three lines: the reason must be readable in a gauge a sixth of the screen wide.
         if (missing != null) Text(stringResource(missing), color = p.warning, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -243,7 +259,13 @@ private fun GMeter(
     }
     val total = kotlin.math.sqrt(lateral * lateral + longitudinal * longitudinal)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
-        Text(String.format(Locale.getDefault(), "%.2f g", total), color = p.text, style = MaterialTheme.typography.titleLargeEmphasized)
+        // On the panel's colour: the outer ring does not cross the number on a phone.
+        Text(
+            String.format(Locale.getDefault(), "%.2f g", total),
+            Modifier.background(p.surface, cardShape()).padding(end = 6.dp),
+            color = p.text,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+        )
     }
 }
 

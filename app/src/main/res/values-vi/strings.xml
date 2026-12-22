@@ -3,7 +3,6 @@
     <string name="tab_live">Trực tiếp</string>
     <string name="tab_videos">Video</string>
     <string name="tab_racing">Racing</string>
-    <string name="tab_settings">Cài đặt</string>
     <string name="record">Ghi</string>
     <string name="stop">Dừng</string>
     <string name="protect">Bảo vệ</string>
@@ -23,7 +22,7 @@
     <string name="live_estimate">≈ %1$s ghi vòng · còn trống %2$s GB</string>
     <string name="duration_hm">%1$d giờ %2$02d phút</string>
     <string name="duration_m">%1$d phút</string>
-    <string name="videos_summary">%1$d video, %2$d được bảo vệ · còn trống %3$s GB</string>
+    <string name="videos_summary">Video: %1$d · Được bảo vệ: %2$d · còn trống %3$s GB</string>
     <string name="no_videos">Chưa có video</string>
     <string name="filter_all">Tất cả</string>
     <string name="filter_protected">Được bảo vệ</string>
@@ -31,7 +30,17 @@
     <string name="size_gb">%1$d GB</string>
     <string name="minutes">%1$d phút</string>
     <string name="about">Giới thiệu</string>
-    <string name="about_text">Based on LibreHU – https://github.com/LibreHU · GNU AGPL v3.</string>
+    <string name="info_version">Phiên bản %1$s</string>
+    <string name="info_based_on">Based on LibreHU – https://github.com/LibreHU</string>
+    <string name="info_copyright">Copyright (C) 2026 những người đóng góp cho LibreHU.</string>
+    <string name="info_licence">Phần mềm tự do: bạn có thể chia sẻ và sửa đổi theo GNU Affero General Public License phiên bản 3 hoặc (tùy bạn chọn) bất kỳ phiên bản nào mới hơn, kèm các điều khoản bổ sung tại mục 7: giữ dòng “Based on LibreHU” và ghi rõ phiên bản đã sửa đổi. Ai phân phối phiên bản sửa đổi, hoặc cho người khác dùng từ xa, phải cung cấp toàn bộ mã nguồn theo cùng giấy phép. Không bảo hành, trong phạm vi pháp luật cho phép (mục 15 và 16).</string>
+    <string name="info_source">Mã nguồn: %1$s</string>
+    <string name="info_contact">Liên hệ: librehu@proton.me</string>
+    <string name="info_licence_text">GNU AGPL v3</string>
+    <string name="info_terms">Điều khoản bổ sung</string>
+    <string name="info_others">Mã, tài nguyên và dữ liệu của các dự án khác</string>
+    <string name="info_others_hint">Chạm vào một mục để đọc giấy phép.</string>
+    <string name="info_close">Đóng</string>
     <string name="set_cameras">Camera</string>
     <string name="cameras_hint">Mọi camera đang bật đều ghi cùng lúc.</string>
     <string name="kind_usb">USB</string>
@@ -207,6 +216,7 @@
     <string name="status_gps_no_fix">GPS: chưa có tín hiệu</string>
     <string name="status_obd_no_data">OBD-II: không có dữ liệu</string>
     <string name="status_can_no_data">CAN: không có dữ liệu</string>
+    <string name="gauge_no_data">Không có dữ liệu</string>
     <string name="status_no_car_data">Không có dữ liệu từ LibreHU-service</string>
     <string name="video_unreadable">Không thể đọc video này (tệp chưa hoàn chỉnh hoặc bị hỏng).</string>
     <string name="camera_searching">Đang tìm camera…</string>
@@ -230,10 +240,12 @@
         <item quantity="other">Đang ghi: %d camera</item>
     </plurals>
     <string name="videos_go_live">Mở Trực tiếp</string>
-    <string name="search_hint">Tìm cài đặt hoặc menu</string>
+    <string name="search_hint">Tìm cài đặt</string>
     <string name="search_clear">Xóa</string>
     <string name="search_empty">Không tìm thấy gì</string>
     <string name="menu">Menu</string>
     <string name="racing_settings">Cài đặt Racing</string>
     <string name="state_stopped">Không ghi</string>
+    <string name="ui_more">Thêm chi tiết</string>
+    <string name="ui_less">Ẩn chi tiết</string>
 </resources>

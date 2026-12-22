@@ -341,6 +341,8 @@ class DashcamService :
         main.removeCallbacks(ticker)
         val list = recorders.values.toList()
         recorders.clear()
+        // All told first: the waits run together, not one after the other (this is the main thread).
+        list.forEach { it.requestStop() }
         list.forEach { it.stop() }
         AudioHub.stop()
         tracks.values.forEach { it.close() }

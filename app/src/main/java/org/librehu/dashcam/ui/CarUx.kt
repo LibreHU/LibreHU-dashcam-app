@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
 /*
- * Helpers of the LibreHU UI checklist (vault: skill librehu-ui-checklist, tools/ui-render/CarUx.kt.txt), copied from
+ * Helpers of the LibreHU UI checklist, copied from
  * LibreHU-service's ui/CarUx.kt and ui/Components.kt (21/12/2026): the same ones in every LibreHU app.
  */
 

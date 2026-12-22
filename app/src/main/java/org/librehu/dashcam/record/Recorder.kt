@@ -57,6 +57,12 @@ interface RecorderHost {
     )
 }
 
+/** A camera that sends no picture for this long is opened again (some USB cameras freeze without any error). */
+const val NO_PICTURE_MS = 10_000L
+
+/** One wait for a picture of a USB camera: short, stopping the recording waits for its end. */
+const val READ_MS = 250
+
 /** Thrown by a session that cannot go on; [problem] is shown to the user. */
 class CameraException(
     val problem: CamProblem,
@@ -89,13 +95,16 @@ abstract class CameraRecorder(
         thread = Thread(::loop, "dashcam-${config.id}").also { it.start() }
     }
 
-    fun stop() {
+    /** Asks the session to end without waiting for it: every camera is told first, then [stop] waits for each. */
+    fun requestStop() {
         running = false
         interruptSession()
-        thread?.let {
-            it.interrupt()
-            runCatching { it.join(5000) }
-        }
+        thread?.interrupt()
+    }
+
+    fun stop() {
+        requestStop()
+        thread?.let { runCatching { it.join(5000) } }
         thread = null
         setStatus(CamStatus(CamState.STOPPED))
     }

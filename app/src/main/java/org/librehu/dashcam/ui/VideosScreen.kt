@@ -109,7 +109,7 @@ fun VideosScreen(
             color = p.textDim,
             style = MaterialTheme.typography.bodySmall,
         )
-        // Which videos: a M3E connected button group, or a drop-down list with more than 4 choices (control 25; before:
+        // Which videos: a M3E connected button group, or a drop-down list with more than 4 choices (before:
         // a row of hand-made pills that scrolled sideways).
         Choices(
             listOf<Pair<Filter, String>>(Filter.All to stringResource(R.string.filter_all), Filter.Protected to stringResource(R.string.filter_protected)) +
@@ -118,7 +118,7 @@ fun VideosScreen(
             Modifier.padding(vertical = 10.dp),
         ) { filter = it }
         if (shown.isEmpty()) {
-            // Empty: the action that fills it (checklist n° 12), not only a sentence.
+            // Empty: the action that fills it, not only a sentence.
             MessageCard(stringResource(R.string.no_videos), stringResource(R.string.videos_go_live), Icons.Filled.Videocam, Modifier.fillMaxSize(), onGoLive)
             return@Column
         }
@@ -148,8 +148,8 @@ fun VideosScreen(
                     colors = ListItemDefaults.segmentedColors(containerColor = p.surface, contentColor = p.text, supportingContentColor = p.textDim),
                     contentPadding = PaddingValues(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 ) {
-                    // Two lines: the date and the camera stay whole on a phone (360 dp, font 130 %).
-                    Text(videoTitle(seg.video), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    // Three lines: the date and the camera stay whole on a phone (360 dp, font 130 %).
+                    Text(videoTitle(seg.video), style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

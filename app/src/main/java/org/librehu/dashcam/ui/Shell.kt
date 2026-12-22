@@ -55,7 +55,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,13 +71,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.File
+import java.text.Normalizer
+import java.util.Locale
 import org.librehu.dashcam.DashcamService
 import org.librehu.dashcam.R
 import org.librehu.dashcam.Route
 import org.librehu.dashcam.Settings
-import java.io.File
-import java.text.Normalizer
-import java.util.Locale
 
 /*
  * The app's frame, the same as LibreHU-service's (its ui/Shell.kt and ui/SettingsSearch.kt), as every LibreHU app
@@ -180,8 +180,8 @@ fun AppShell() {
                 if (narrow) {
                     if (menuShown || query.isNotBlank()) {
                         Column(Modifier.fillMaxSize().padding(16.dp)) {
-                            MenuPane(Category.of(current), query, { query = it }, open, Modifier.weight(1f), showList = query.isBlank())
-                            if (query.isNotBlank()) Box(Modifier.weight(3f).fillMaxWidth()) { page() }
+                            MenuPane(Category.of(current), query, { query = it }, open, if (query.isBlank()) Modifier.weight(1f) else Modifier, showList = query.isBlank())
+                            if (query.isNotBlank()) Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) { page() }
                         }
                     } else {
                         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 8.dp)) { page() }
@@ -260,7 +260,7 @@ private fun MenuPane(
         SearchField(query, onQuery, Modifier.padding(end = 8.dp))
         Spacer(Modifier.height(12.dp))
         if (showList) {
-            val recording = DashcamService.state.collectAsState().value.recording
+            val recording = DashcamService.state.collectAsStateWithLifecycle().value.recording
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (cat in Category.entries) {
                     CategoryRow(cat, cat == current && query.isBlank(), summary(cat, recording)) { open(cat.route) }
@@ -333,7 +333,7 @@ private fun CategoryRow(
         },
         supportingContent =
             if (summary.isNotEmpty()) {
-                { Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                { Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 4, overflow = TextOverflow.Ellipsis) }
             } else {
                 null
             },
@@ -487,15 +487,11 @@ private fun SearchResults(
     }
 }
 
-/** About: the version and the licence (was the last row of the old Settings page). */
+/** Infos: version, licence and the notices of the projects the app uses. */
 @Composable
 fun AboutPage(onBack: (() -> Unit)?) {
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(R.string.about), onBack)
-        InfoRow(
-            "LibreHU Dashcam ${org.librehu.dashcam.BuildConfig.VERSION_NAME}",
-            stringResource(R.string.about_text),
-            Icons.Filled.Info,
-        )
+        InfoColumn(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
     }
 }
