@@ -13,7 +13,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
@@ -22,7 +21,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -260,7 +258,7 @@ fun CarTheme(content: @Composable () -> Unit) {
     MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography) {
         // Components keep their M3E size (M 56 dp, L 96 dp: m3.material.io specs); Material grows their touch area
         // to the car's 76 dp around them (Google Design for Driving).
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Car.target, content = content)
+        TouchTargets(Car.target, content)
     }
 }
 
