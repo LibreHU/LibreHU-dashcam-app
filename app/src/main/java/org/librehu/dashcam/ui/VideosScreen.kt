@@ -28,6 +28,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -177,7 +178,7 @@ private fun VideoActions(
     }
     when {
         // Protected: no delete button, release it first (the lock button next to it).
-        seg.protected -> Spacer(Modifier.size(IconButtonDefaults.mediumContainerSize()))
+        seg.protected -> Spacer(Modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.mediumContainerSize()))
         armed == seg.video ->
             ConfirmAction(stringResource(R.string.delete_confirm)) {
                 store.delete(seg)
@@ -200,7 +201,7 @@ private fun RoundAction(
     IconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).carFocus(CircleShape),
+        modifier = Modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.mediumContainerSize()).carFocus(CircleShape),
     ) {
         Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(IconButtonDefaults.mediumIconSize))
     }

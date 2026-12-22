@@ -50,6 +50,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -120,7 +121,7 @@ fun BackButton(
     IconButton(
         onClick = onBack,
         shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()).carFocus(CircleShape),
+        modifier = Modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.mediumContainerSize()).carFocus(CircleShape),
     ) {
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
