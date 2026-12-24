@@ -5,8 +5,11 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.display.DisplayManager
 import android.location.Location
 import android.os.SystemClock
+import android.view.Display
+import android.view.Surface
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,7 +59,7 @@ data class GPeaks(
  * Pure maths of the G-force meter (unit tested). Accelerometer: the gravity measured at calibration (car stopped)
  * gives « up »; the screen's X axis made horizontal is the car's lateral axis; the screen's Z axis made horizontal is
  * the car's length (the screen faces the driver, so Z points backwards). [invert] swaps forward and backward for a
- * screen mounted the other way.
+ * screen mounted the other way. All vectors are in screen axes, see [toScreen].
  */
 class GMath(
     gravity: FloatArray,
@@ -92,6 +95,22 @@ class GMath(
             val l = sqrt(dot(v, v))
             return if (l < 1e-6f) floatArrayOf(0f, 1f, 0f) else floatArrayOf(v[0] / l, v[1] / l, v[2] / l)
         }
+
+        /**
+         * Sensor axes to screen axes (X to the right of the picture, Y to its top). Android gives the sensor values in
+         * the natural orientation of the device: portrait on many tablets, so X is vertical once they are in landscape.
+         * [rotation] is a Surface.ROTATION_* value.
+         */
+        fun toScreen(
+            v: FloatArray,
+            rotation: Int,
+        ): FloatArray =
+            when (rotation) {
+                Surface.ROTATION_90 -> floatArrayOf(-v[1], v[0], v[2])
+                Surface.ROTATION_180 -> floatArrayOf(-v[0], -v[1], v[2])
+                Surface.ROTATION_270 -> floatArrayOf(v[1], -v[0], v[2])
+                else -> floatArrayOf(v[0], v[1], v[2])
+            }
 
         /**
          * Felt force from two speed / heading readings: speeds in m/s, headings in degrees (clockwise), [dt] in s.
@@ -132,13 +151,14 @@ object GForce {
     private val _peaks = MutableStateFlow(GPeaks())
     val peaks: StateFlow<GPeaks> = _peaks.asStateFlow()
 
-    /** Last raw accelerometer values (for the calibration). */
+    /** Last accelerometer values, in screen axes (for the calibration). */
     @Volatile
     var lastRaw: FloatArray? = null
         private set
 
     private var users = 0
     private var sensorManager: SensorManager? = null
+    private var display: Display? = null
     private var math: GMath? = null
     private var job: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -148,9 +168,12 @@ object GForce {
     private val listener =
         object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
-                lastRaw = e.values.copyOf(3)
+                // An external sensor does not turn with the screen: its own axes are kept.
+                val rotation = if (current == GSource.INTERNAL) display?.rotation ?: Surface.ROTATION_0 else Surface.ROTATION_0
+                val a = GMath.toScreen(e.values, rotation)
+                lastRaw = a
                 val m = math ?: return
-                val s = m.fromAccelerometer(e.values)
+                val s = m.fromAccelerometer(a)
                 smoothLat += (s.lateral - smoothLat) * 0.15f
                 smoothLon += (s.longitudinal - smoothLon) * 0.15f
                 publish(GSample(smoothLat, smoothLon, current, true))
@@ -193,6 +216,7 @@ object GForce {
         math = GMath(gravity ?: floatArrayOf(0f, SensorManager.GRAVITY_EARTH, 0f), invert)
         if (sensor != null) {
             current = if (sensor == sensors.firstOrNull()) GSource.INTERNAL else GSource.EXTERNAL
+            display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
             sensorManager = context.getSystemService(SensorManager::class.java)
             sensorManager?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
         } else {
@@ -206,6 +230,7 @@ object GForce {
         if (users == 0 || --users > 0) return
         sensorManager?.unregisterListener(listener)
         sensorManager = null
+        display = null
         job?.cancel()
         job = null
     }

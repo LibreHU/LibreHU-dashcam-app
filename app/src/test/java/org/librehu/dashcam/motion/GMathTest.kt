@@ -1,5 +1,6 @@
 package org.librehu.dashcam.motion
 
+import android.view.Surface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +38,32 @@ class GMathTest {
         val s = GMath(grav, invert = false).fromAccelerometer(grav)
         assertEquals(0f, s.lateral, 1e-4f)
         assertEquals(0f, s.longitudinal, 1e-4f)
+    }
+
+    @Test
+    fun screenAxesFollowTheRotation() {
+        // Gravity of an upright screen, as the sensor gives it in each rotation: always the top of the picture.
+        val gravity =
+            mapOf(
+                Surface.ROTATION_0 to floatArrayOf(0f, g, 0f),
+                Surface.ROTATION_90 to floatArrayOf(g, 0f, 0f),
+                Surface.ROTATION_180 to floatArrayOf(0f, -g, 0f),
+                Surface.ROTATION_270 to floatArrayOf(-g, 0f, 0f),
+            )
+        for ((rotation, v) in gravity) assertEquals(g, GMath.toScreen(v, rotation)[1], 1e-4f)
+    }
+
+    @Test
+    fun portraitTabletHeldInLandscape() {
+        // Values of a Lenovo Tab M10 (natural orientation: portrait) in landscape, leaning back.
+        val rest = floatArrayOf(8.13f, 0.05f, 5.52f)
+        val k = g / Math.sqrt((rest[0] * rest[0] + rest[1] * rest[1] + rest[2] * rest[2]).toDouble()).toFloat()
+        for (i in rest.indices) rest[i] *= k
+        val m = GMath(GMath.toScreen(rest, Surface.ROTATION_90), invert = false)
+        // Turning right at 0.5 g: the right of the picture is the sensor's -Y → the body is pushed left (< 0).
+        val turn = m.fromAccelerometer(GMath.toScreen(floatArrayOf(rest[0], rest[1] - 0.5f * g, rest[2]), Surface.ROTATION_90))
+        assertEquals(-0.5f, turn.lateral, 1e-2f)
+        assertEquals(0f, turn.longitudinal, 1e-2f)
     }
 
     @Test

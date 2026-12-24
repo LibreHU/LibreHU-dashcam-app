@@ -30,7 +30,8 @@ par session).
   (`NewKeyApps.kt` de LibreHU-service).
 - `motion/LocationHub` : un seul abonnement GPS (1 Hz), adresse par `Geocoder` au plus toutes les 30 s / 150 m.
 - `motion/GForce` + `GMath` : accéléromètre (gravité mesurée à la calibration = « haut », axe X de l'écran = latéral,
-  axe Z = longitudinal, écran face au conducteur), ou calcul : Δv/Δt et v·ω (cap GPS au-dessus de 3 m/s).
+  axe Z = longitudinal, écran face au conducteur ; `GMath.toScreen` passe des axes du capteur, fixes dans l'orientation
+  d'origine de l'appareil, à ceux de l'écran selon `Display.rotation`), ou calcul : Δv/Δt et v·ω (cap GPS au-dessus de 3 m/s).
 
 ## Démarrage et maintien
 
